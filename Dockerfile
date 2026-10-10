@@ -27,6 +27,8 @@ RUN --mount=type=bind,source=package.json,target=package.json \
 
 # Switching order of user switch and copy to try to fix error
 COPY --chown=node . .
+# Avoid having to install eas-cli every time we build the image
+RUN npm install --global eas-cli
 # Run the application as a non-root user.
 USER node
 
