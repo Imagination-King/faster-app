@@ -1,4 +1,4 @@
-import { styles } from "@/app/styles/calendarStyles";
+import { styles } from "@/styles/calendarStyles";
 import { Pressable, Text, View } from "react-native";
 
 export const CalendarDay = ({

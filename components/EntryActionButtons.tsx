@@ -1,4 +1,4 @@
-import { styles } from "@/app/styles/calendarStyles";
+import { styles } from "@/styles/calendarStyles";
 import { router } from "expo-router";
 import { Pressable, Text, View } from "react-native";
 

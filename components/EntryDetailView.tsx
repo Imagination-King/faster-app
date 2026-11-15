@@ -1,7 +1,7 @@
-import { LEVEL_LABELS, ORDER } from "@/app/constants/levels";
-import { styles } from "@/app/styles/calendarStyles";
-import { StoredEntry } from "../types/entry";
+import { LEVEL_LABELS, ORDER } from "@/constants/levels";
+import { styles } from "@/styles/calendarStyles";
 import { ScrollView, Text, View } from "react-native";
+import { StoredEntry } from "../types/entry";
 
 export const EntryDetailView = ({
   entry,

@@ -1,4 +1,4 @@
-import { ORDER } from "../app/constants/levels";
+import { ORDER } from "../constants/levels";
 
 export type LevelResponse = {
   selectedOptions: string[];

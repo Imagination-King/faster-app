@@ -35,13 +35,13 @@ export default function Index() {
 
         {/* Buttons Section */}
         <View style={[styles.buttonBlock, isLandscape && { flex: 1 }]}>
-          if(__DEV__) {
+          { __DEV__ && (
             <ActionCard
-              title="You're using Expo Go"
-              subtitle="Should only show in dev builds"
+              title="You're Using Expo Go"
+              subtitle="This should only show in dev builds"
               onPress={() => null}
             />
-          }
+          )}
           <ActionCard
             title="What is this app?"
             subtitle="Learn how to use this app and about the FASTER Scale itself"

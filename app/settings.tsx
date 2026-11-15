@@ -2,18 +2,18 @@ import { Ionicons } from "@expo/vector-icons";
 import { router } from "expo-router";
 import { useEffect, useState } from "react";
 import {
-  Alert,
-  ScrollView,
-  Text,
-  TextInput,
-  TouchableOpacity,
-  View,
+    Alert,
+    ScrollView,
+    Text,
+    TextInput,
+    TouchableOpacity,
+    View,
 } from "react-native";
 import { RGBSlider } from ".././components/RGBSlider";
+import { LEVEL_LABELS, ORDER, PRESET_COLORS } from "../constants/levels";
 import { useSettings } from "../hooks/useSettings";
+import { styles } from "../styles/settingsPageStyles";
 import { hexToRgb, rgbToHex } from "../utils/colorConversion";
-import { LEVEL_LABELS, ORDER, PRESET_COLORS } from "./constants/levels";
-import { styles } from "./styles/settingsPageStyles";
 
 export default function SettingsPage() {
   const {

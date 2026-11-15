@@ -1,6 +1,6 @@
 import { formatDate } from "@/utils/dateFormatting";
-import AsyncStorage from "@react-native-async-storage/async-storage";
-import { Picker } from "@react-native-picker/picker";
+import { toFormValues, toStoredEntry } from "@/utils/entryNormalization";
+import { getEntry, saveEntry } from "@/utils/entryStorage";
 import { useLocalSearchParams, useNavigation, useRouter } from "expo-router";
 import React, {
   useCallback,
@@ -9,31 +9,29 @@ import React, {
   useState,
 } from "react";
 import {
-  Controller,
   SubmitHandler,
   useForm,
-  useWatch,
+  useWatch
 } from "react-hook-form";
 import {
   ActivityIndicator,
   Pressable,
   ScrollView,
   Text,
-  TextInput,
-  View,
+  View
 } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { CheckboxGroup } from "../../components/CheckboxGroup";
+import { LevelQuestions } from "../../components/levelQuestions";
+import { LEVEL_LABELS, ORDER } from "../../constants/levels";
 import { levelOptions } from "../../data/levelOptions";
 import { useOrientation } from "../../hooks/useOrientation";
 import { useSettings } from "../../hooks/useSettings";
+import { styles } from "../../styles/formStyles";
 import {
   createEmptyLevelResponses,
-  EntryFormValues,
-  StoredEntry,
+  EntryFormValues
 } from "../../types/entry";
-import { LEVEL_LABELS, ORDER } from "../constants/levels";
-import { styles } from "./formStyles";
 
 export default function EntryForm() {
   const insets = useSafeAreaInsets();
@@ -80,20 +78,10 @@ export default function EntryForm() {
       try {
         if (!date) return;
 
-        const saved = await AsyncStorage.getItem("entries");
-        const entries: Record<string, StoredEntry> = saved
-          ? JSON.parse(saved)
-          : {};
-        const existingEntry = entries[date as string];
+        const existingEntry = await getEntry(date as string);
         if (existingEntry) {
           // Populate form with existing entry levels
-          reset({
-            checkboxGroup: existingEntry.options,
-            levelResponses: {
-              ...createEmptyLevelResponses(),
-              ...existingEntry.responses,
-            },
-          });
+          reset(toFormValues(existingEntry));
         }
       } catch (error) {
         console.error("Error loading entry:", error);
@@ -111,39 +99,9 @@ export default function EntryForm() {
 
   // Save data to AsyncStorage on form submission
   const onSubmit: SubmitHandler<EntryFormValues> = async (data) => {
-    const selectedOptions = data.checkboxGroup;
-    const shortendedLevels = selectedOptions.map((item) => item.charAt(0));
-    const uniqueLevels = Array.from(new Set(shortendedLevels));
-    const responses = Object.fromEntries(
-      Object.entries(data.levelResponses).map(([level, response]) => [
-        level,
-        (() => {
-          const selectedOption = response.selectedOptions.find((option) =>
-            selectedOptions.includes(option),
-          );
-          return {
-            selectedOptions: selectedOption ? [selectedOption] : [],
-            answers: selectedOption
-              ? response.answers
-              : (["", "", ""] as [string, string, string]),
-          };
-        })(),
-      ]),
-    );
-    const newEntry: StoredEntry = {
-      levels: uniqueLevels,
-      options: selectedOptions,
-      responses,
-      createdAt: new Date().toISOString(),
-    };
-
     try {
-      const saved = await AsyncStorage.getItem("entries");
-      const entries = saved
-        ? (JSON.parse(saved) as Record<string, StoredEntry>)
-        : {};
-      entries[date as string] = newEntry;
-      await AsyncStorage.setItem("entries", JSON.stringify(entries));
+      const newEntry = toStoredEntry(data);
+      await saveEntry(date as string, newEntry);
       console.log("Submitted:", data);
       router.back();
     } catch (error) {
@@ -328,132 +286,6 @@ export default function EntryForm() {
   );
 }
 
-function LevelQuestions({
-  control,
-  level,
-  checkedOptions,
-}: {
-  control: ReturnType<typeof useForm<EntryFormValues>>["control"];
-  level: string;
-  checkedOptions: (typeof levelOptions)[number][];
-}) {
-  const selectedOptions = useWatch({
-    control,
-    name: `levelResponses.${level}.selectedOptions`,
-  });
-  const selectedOption =
-    Array.isArray(selectedOptions) &&
-    selectedOptions.some((value) =>
-      checkedOptions.some((option) => option.value === value),
-    );
 
-  return (
-    // Most Powerful Behavior prompt don't appear until any behavior is checked
-    <View style={styles.questions}>
-      {checkedOptions.length === 0 ? (
-        <Text style={styles.noOptions}>
-          Option unavailable - No behaviors selected
-        </Text>
-      ) : (
-        <>
-          <Text style={styles.questionLabel}>Most Powerful Behavior</Text>
-          <Controller
-            control={control}
-            name={`levelResponses.${level}.selectedOptions`}
-            render={({ field }) => {
-              const selectedOption = Array.isArray(field.value)
-                ? field.value.find((value) =>
-                  checkedOptions.some((option) => option.value === value),
-                ) ?? ""
-                : "";
 
-              // Selected behaviors from current level appear in Picker
-              return (
-                <Picker
-                  selectedValue={selectedOption}
-                  mode="dropdown"
-                  onValueChange={(value: string) =>
-                    field.onChange(value ? [value] : [])
-                  }
-                  style={styles.selector}
-                >
-                  <Picker.Item label="Choose a behavior..." value="" />
-                  {checkedOptions.map((option) => (
-                    <Picker.Item
-                      key={option.value}
-                      label={option.label}
-                      value={option.value}
-                    />
-                  ))}
-                </Picker>
-              );
-            }}
-          />
-        </>
-      )}
 
-      {/* Digging Deeper Questions don't appear until a behavior is selected */}
-      {checkedOptions.length > 0 && !selectedOption ? (
-        <Text style={styles.noOptions}>
-          Care to dig deeper? Choose one behavior listed above that resonates with you the most, and answer the questions that appear here.
-        </Text>
-      ) : checkedOptions.length > 0 ?
-        <Text style={styles.noOptions}>
-          Answer the following questions about the behavior you selected:
-        </Text> : null
-      }
-
-      {selectedOption &&
-        ([0, 1, 2] as const).map((answerIndex) => (
-          <View key={answerIndex} style={styles.answerField}>
-            <Text style={styles.questionLabel}>
-              {answerIndex === 0
-                ? "1: How does this affect you? How does it make you feel in the moment?"
-                : answerIndex === 1
-                  ? "2: How does this affect the important people in your life?"
-                  : "3: Why do you do this? How does it benefit you?"}
-            </Text>
-            <Controller
-              control={control}
-              name={`levelResponses.${level}.answers.${answerIndex}`}
-              render={({ field }) => (
-                <GrowingTextInput
-                  value={field.value}
-                  onChangeText={field.onChange}
-                  onBlur={field.onBlur}
-                />
-              )}
-            />
-          </View>
-        ))}
-    </View>
-  );
-}
-
-function GrowingTextInput({
-  value,
-  onChangeText,
-  onBlur,
-}: {
-  value: string;
-  onChangeText: (value: string) => void;
-  onBlur: () => void;
-}) {
-  const [height, setHeight] = useState(60);
-
-  return (
-    <TextInput
-      multiline
-      numberOfLines={2}
-      scrollEnabled={false}
-      value={value}
-      onChangeText={onChangeText}
-      onBlur={onBlur}
-      onContentSizeChange={(event) =>
-        setHeight(Math.max(60, event.nativeEvent.contentSize.height))
-      }
-      placeholder="Short answer"
-      style={[styles.answerInput, { height }]}
-    />
-  );
-}

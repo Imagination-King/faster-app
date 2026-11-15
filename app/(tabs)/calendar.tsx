@@ -7,20 +7,18 @@ import { useCallback, useMemo, useState } from "react";
 import {
   Alert,
   LayoutAnimation,
-  Platform,
   Pressable,
   ScrollView,
   Text,
-  UIManager,
-  View,
+  View
 } from "react-native";
 import { Calendar } from "react-native-calendars";
+import { ORDER } from "../../constants/levels";
 import { useOrientation } from "../../hooks/useOrientation";
 import { useSettings } from "../../hooks/useSettings";
-import { formatDate } from "../../utils/dateFormatting";
-import { ORDER } from "../constants/levels";
-import { styles } from "../styles/calendarStyles";
+import { styles } from "../../styles/calendarStyles";
 import { StoredEntry } from "../../types/entry";
+import { formatDate } from "../../utils/dateFormatting";
 
 // --- 1. LOCAL TIME FIX ---
 const getLocalISODate = () => {
@@ -40,13 +38,6 @@ const CALENDAR_THEME = {
     },
   },
 };
-
-if (
-  Platform.OS === "android" &&
-  UIManager.setLayoutAnimationEnabledExperimental
-) {
-  UIManager.setLayoutAnimationEnabledExperimental(true);
-}
 
 const CalendarHeader = ({ isToday, onJumpToday }: any) => (
   <View>

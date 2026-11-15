@@ -1,7 +1,7 @@
 // components/RGBSlider.tsx
 import Slider from "@react-native-community/slider";
 import { Text, TextInput, View } from "react-native";
-import { styles } from "../app/styles/settingsPageStyles";
+import { styles } from "../styles/settingsPageStyles";
 
 interface RGBSliderProps {
   label: string;
