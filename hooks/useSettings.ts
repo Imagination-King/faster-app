@@ -1,5 +1,5 @@
 import AsyncStorage from "@react-native-async-storage/async-storage";
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 
 export type LevelColors = Record<string, string>;
 export type FormLayout = "single-page" | "questions-page" | "level-pages";
@@ -32,63 +32,64 @@ export function useSettings() {
   const [settings, setSettings] = useState<AppSettings>(DEFAULT_SETTINGS);
   const [isLoading, setIsLoading] = useState(true);
 
-  // Load settings from AsyncStorage on mount
-  useEffect(() => {
-    async function loadSettings() {
-      try {
-        const saved = await AsyncStorage.getItem(SETTINGS_KEY);
-        if (saved) {
-          const parsed = JSON.parse(saved);
-          setSettings({
-            userName: parsed.userName || "",
-            levelColors: { ...DEFAULT_LEVEL_COLORS, ...parsed.levelColors },
-            formLayout:
-              parsed.formLayout === "questions-page" ||
-              parsed.formLayout === "level-pages"
-                ? parsed.formLayout
-                : "single-page",
-          });
-        }
-      } catch (error) {
-        console.error("Failed to load settings:", error);
-      } finally {
-        setIsLoading(false);
+  const refreshSettings = useCallback(async () => {
+    try {
+      const saved = await AsyncStorage.getItem(SETTINGS_KEY);
+      if (saved) {
+        const parsed = JSON.parse(saved);
+        setSettings({
+          userName: parsed.userName || "",
+          levelColors: { ...DEFAULT_LEVEL_COLORS, ...parsed.levelColors },
+          formLayout:
+            parsed.formLayout === "questions-page" ||
+            parsed.formLayout === "level-pages"
+              ? parsed.formLayout
+              : "single-page",
+        });
+      } else {
+        setSettings(DEFAULT_SETTINGS);
       }
+    } catch (error) {
+      console.error("Failed to load settings:", error);
+    } finally {
+      setIsLoading(false);
     }
-    loadSettings();
   }, []);
+
+  useEffect(() => {
+    void refreshSettings();
+  }, [refreshSettings]);
 
   // Save settings to AsyncStorage
   const updateSettings = async (newSettings: Partial<AppSettings>) => {
     const updated = { ...settings, ...newSettings };
-    setSettings(updated);
     try {
       await AsyncStorage.setItem(SETTINGS_KEY, JSON.stringify(updated));
     } catch (error) {
       console.error("Failed to save settings:", error);
+      return false;
     }
+    setSettings(updated);
+    return true;
   };
 
-  const updateUserName = async (userName: string) => {
-    await updateSettings({ userName });
-  };
+  const updateUserName = (userName: string) => updateSettings({ userName });
 
-  const updateLevelColor = async (level: string, color: string) => {
+  const updateLevelColor = (level: string, color: string) => {
     const newColors = { ...settings.levelColors, [level]: color };
-    await updateSettings({ levelColors: newColors });
+    return updateSettings({ levelColors: newColors });
   };
 
-  const resetColors = async () => {
-    await updateSettings({ levelColors: DEFAULT_LEVEL_COLORS });
-  };
+  const resetColors = () =>
+    updateSettings({ levelColors: DEFAULT_LEVEL_COLORS });
 
-  const updateFormLayout = async (formLayout: FormLayout) => {
-    await updateSettings({ formLayout });
-  };
+  const updateFormLayout = (formLayout: FormLayout) =>
+    updateSettings({ formLayout });
 
   return {
     settings,
     isLoading,
+    refreshSettings,
     updateUserName,
     updateLevelColor,
     resetColors,

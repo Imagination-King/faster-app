@@ -32,7 +32,7 @@ export default function RootLayout() {
   return (
     <Stack>
       <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
-      <Stack.Screen name="settings" options={{ headerShown: false }} />
+      <Stack.Screen name="settings" options={{ title: "Settings" }} />
       <Stack.Screen name="entries/[date]" options={{ title: "New Entry" }} />
       <Stack.Screen name="+not-found" />
     </Stack>

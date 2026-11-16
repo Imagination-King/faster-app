@@ -1,6 +1,8 @@
 import { formatDate } from "@/utils/dateFormatting";
 import { toFormValues, toStoredEntry } from "@/utils/entryNormalization";
 import { getEntry, saveEntry } from "@/utils/entryStorage";
+import { Ionicons } from "@expo/vector-icons";
+import { useHeaderHeight } from "@react-navigation/elements";
 import { useLocalSearchParams, useNavigation, useRouter } from "expo-router";
 import React, {
   useCallback,
@@ -15,6 +17,9 @@ import {
 } from "react-hook-form";
 import {
   ActivityIndicator,
+  Keyboard,
+  KeyboardAvoidingView,
+  Platform,
   Pressable,
   ScrollView,
   Text,
@@ -22,6 +27,7 @@ import {
 } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { CheckboxGroup } from "../../components/CheckboxGroup";
+import { FormLayoutDialog } from "../../components/FormLayoutDialog";
 import { LevelQuestions } from "../../components/levelQuestions";
 import { LEVEL_LABELS, ORDER } from "../../constants/levels";
 import { levelOptions } from "../../data/levelOptions";
@@ -35,11 +41,16 @@ import {
 
 export default function EntryForm() {
   const insets = useSafeAreaInsets();
+  const headerHeight = useHeaderHeight();
   const { date } = useLocalSearchParams();
   const router = useRouter();
   const navigation = useNavigation();
   const orientation = useOrientation();
-  const { settings, isLoading: areSettingsLoading } = useSettings();
+  const {
+    settings,
+    isLoading: areSettingsLoading,
+    updateFormLayout,
+  } = useSettings();
   const { control, handleSubmit, reset } = useForm<EntryFormValues>({
     mode: "all",
     defaultValues: {
@@ -49,6 +60,9 @@ export default function EntryForm() {
   });
   const [pageIndex, setPageIndex] = useState(0);
   const [isEntryLoading, setIsEntryLoading] = useState(true);
+  const [isKeyboardVisible, setIsKeyboardVisible] = useState(false);
+  const [isFormLayoutDialogVisible, setIsFormLayoutDialogVisible] =
+    useState(false);
   const selectedOptions = useWatch({ control, name: "checkboxGroup" }) ?? [];
   const formLayout = settings.formLayout;
   const pageCount =
@@ -69,6 +83,20 @@ export default function EntryForm() {
   useEffect(() => {
     setPageIndex(0);
   }, [formLayout]);
+
+  useEffect(() => {
+    const showSubscription = Keyboard.addListener("keyboardDidShow", () =>
+      setIsKeyboardVisible(true),
+    );
+    const hideSubscription = Keyboard.addListener("keyboardDidHide", () =>
+      setIsKeyboardVisible(false),
+    );
+
+    return () => {
+      showSubscription.remove();
+      hideSubscription.remove();
+    };
+  }, []);
 
   useEffect(() => {
     let isCurrent = true;
@@ -114,6 +142,10 @@ export default function EntryForm() {
     handleSubmit(onSubmit)();
   }, [handleSubmit, onSubmit]);
 
+  const openFormLayoutDialog = useCallback(() => {
+    setIsFormLayoutDialogVisible(true);
+  }, []);
+
   const renderLevelQuestions = (level: string) => (
     <LevelQuestions
       key={level}
@@ -126,23 +158,41 @@ export default function EntryForm() {
     />
   );
 
-  // Header configuration with dynamic title and save button
+  // Header configuration with dynamic title and buttons
   useLayoutEffect(() => {
     navigation.setOptions({
       title: date ? `Edit Entry - ${formatDate(date as string)}` : "New Entry",
       headerRight: () => (
-        <Pressable
-          onPress={submitButton}
-          disabled={areSettingsLoading || isEntryLoading}
-          style={{ paddingHorizontal: 12 }}
-        >
-          <Text style={{ color: "#007AFF", fontWeight: "bold" }}>
-            Save
-          </Text>
-        </Pressable>
+        <View style={{ flexDirection: "row", alignItems: "center" }}>
+          <Pressable
+            onPress={submitButton}
+            disabled={areSettingsLoading || isEntryLoading}
+            style={{ paddingHorizontal: 12 }}
+          >
+            <Text style={{ color: "#007AFF", fontWeight: "bold" }}>
+              Save
+            </Text>
+          </Pressable>
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel="Change form layout"
+            onPress={openFormLayoutDialog}
+            disabled={areSettingsLoading || isEntryLoading}
+            style={{ paddingHorizontal: 8, paddingVertical: 8 }}
+          >
+            <Ionicons name="settings-outline" size={22} color="#000000" />
+          </Pressable>
+        </View>
       ),
     });
-  }, [areSettingsLoading, date, isEntryLoading, navigation, submitButton]);
+  }, [
+    areSettingsLoading,
+    date,
+    isEntryLoading,
+    navigation,
+    openFormLayoutDialog,
+    submitButton,
+  ]);
 
   if (areSettingsLoading || isEntryLoading) {
     return (
@@ -154,7 +204,11 @@ export default function EntryForm() {
   }
 
   return (
-    <View style={styles.screen}>
+    <KeyboardAvoidingView
+      behavior={Platform.OS === "ios" ? "padding" : "height"}
+      keyboardVerticalOffset={headerHeight}
+      style={styles.screen}
+    >
       <ScrollView
         key={`${formLayout}-${pageIndex}`}
         style={[
@@ -163,7 +217,7 @@ export default function EntryForm() {
         ]}
         contentContainerStyle={[
           styles.contentContainer,
-          { flexGrow: 1, paddingBottom: 150 + insets.bottom },
+          { flexGrow: 1, paddingBottom: 16 },
         ]}
         keyboardShouldPersistTaps="handled"
         keyboardDismissMode="on-drag"
@@ -224,65 +278,73 @@ export default function EntryForm() {
 
       </ScrollView>
 
-      <View
-        style={[
-          styles.floatingNavigation,
-          { bottom: Math.max(insets.bottom, 8) + 8 },
-        ]}
-      >
-        {pageCount > 1 && (
-          <Text style={styles.pageIndicator}>
-            {formLayout === "level-pages"
-              ? `${LEVEL_LABELS[currentLevel ?? ""]} (${pageIndex + 1} of ${pageCount})`
-              : getPageLabel(pageIndex)}
-          </Text>
-        )}
-        <View style={styles.pageNavigation}>
-          {pageCount > 1 ? (
-            <Pressable
-              disabled={pageIndex === 0}
-              onPress={() => setPageIndex((index) => index - 1)}
-              style={[
-                styles.pageButton,
-                pageIndex === 0 && styles.disabledPageButton,
-              ]}
-            >
-              <Text style={styles.pageButtonText} numberOfLines={2}>
-                {pageIndex === 0
-                  ? "Previous"
-                  : `← ${getPageLabel(pageIndex - 1)}`}
-              </Text>
-            </Pressable>
-          ) : (
-            <View style={styles.pageButtonSpacer} />
+      {!isKeyboardVisible && (
+        <View
+          style={[
+            styles.navigationFooter,
+            { paddingBottom: Math.max(insets.bottom, 8) },
+          ]}
+        >
+          {pageCount > 1 && (
+            <Text style={styles.pageIndicator}>
+              {formLayout === "level-pages"
+                ? `${LEVEL_LABELS[currentLevel ?? ""]} (${pageIndex + 1} of ${pageCount})`
+                : getPageLabel(pageIndex)}
+            </Text>
           )}
-          <Pressable
-            onPress={handleSubmit(onSubmit)}
-            style={[styles.pageButton, styles.savePageButton]}
-          >
-            <Text style={styles.pageButtonText}>Save</Text>
-          </Pressable>
-          {pageCount > 1 ? (
+          <View style={styles.pageNavigation}>
+            {pageCount > 1 ? (
+              <Pressable
+                disabled={pageIndex === 0}
+                onPress={() => setPageIndex((index) => index - 1)}
+                style={[
+                  styles.pageButton,
+                  pageIndex === 0 && styles.disabledPageButton,
+                ]}
+              >
+                <Text style={styles.pageButtonText} numberOfLines={2}>
+                  {pageIndex === 0
+                    ? "Previous"
+                    : `← ${getPageLabel(pageIndex - 1)}`}
+                </Text>
+              </Pressable>
+            ) : (
+              <View style={styles.pageButtonSpacer} />
+            )}
             <Pressable
-              disabled={pageIndex === pageCount - 1}
-              onPress={() => setPageIndex((index) => index + 1)}
-              style={[
-                styles.pageButton,
-                pageIndex === pageCount - 1 && styles.disabledPageButton,
-              ]}
+              onPress={handleSubmit(onSubmit)}
+              style={[styles.pageButton, styles.savePageButton]}
             >
-              <Text style={styles.pageButtonText} numberOfLines={2}>
-                {pageIndex === pageCount - 1
-                  ? "Last page"
-                  : `${getPageLabel(pageIndex + 1)} →`}
-              </Text>
+              <Text style={styles.pageButtonText}>Save</Text>
             </Pressable>
-          ) : (
-            <View style={styles.pageButtonSpacer} />
-          )}
+            {pageCount > 1 ? (
+              <Pressable
+                disabled={pageIndex === pageCount - 1}
+                onPress={() => setPageIndex((index) => index + 1)}
+                style={[
+                  styles.pageButton,
+                  pageIndex === pageCount - 1 && styles.disabledPageButton,
+                ]}
+              >
+                <Text style={styles.pageButtonText} numberOfLines={2}>
+                  {pageIndex === pageCount - 1
+                    ? "Last page"
+                    : `${getPageLabel(pageIndex + 1)} →`}
+                </Text>
+              </Pressable>
+            ) : (
+              <View style={styles.pageButtonSpacer} />
+            )}
+          </View>
         </View>
-      </View>
-    </View>
+      )}
+      <FormLayoutDialog
+        visible={isFormLayoutDialogVisible}
+        selectedLayout={formLayout}
+        onClose={() => setIsFormLayoutDialogVisible(false)}
+        onSelect={updateFormLayout}
+      />
+    </KeyboardAvoidingView>
   );
 }
 

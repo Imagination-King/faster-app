@@ -1,13 +1,20 @@
 import { useOrientation } from "@/hooks/useOrientation";
 import { useSettings } from "@/hooks/useSettings";
-import { router } from "expo-router";
+import { router, useFocusEffect } from "expo-router";
+import { useCallback } from "react";
 import { SafeAreaView, StyleSheet, Text, View } from "react-native";
 import { ActionCard } from "../../components/ActionCard";
 
 export default function Index() {
   const orientation = useOrientation();
-  const { settings } = useSettings();
+  const { settings, refreshSettings } = useSettings();
   const isLandscape = orientation === "landscape";
+
+  useFocusEffect(
+    useCallback(() => {
+      void refreshSettings();
+    }, [refreshSettings]),
+  );
 
   const displayName = settings.userName || "Friend";
 

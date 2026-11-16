@@ -1,15 +1,23 @@
 import { Ionicons } from "@expo/vector-icons";
-import { router } from "expo-router";
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import {
-    Alert,
-    ScrollView,
-    Text,
-    TextInput,
-    TouchableOpacity,
-    View,
+  Alert,
+  KeyboardAvoidingView,
+  Modal,
+  Platform,
+  Pressable,
+  StyleSheet,
+  ScrollView,
+  Text,
+  TextInput,
+  TouchableOpacity,
+  View,
 } from "react-native";
 import { RGBSlider } from ".././components/RGBSlider";
+import {
+  FORM_LAYOUT_OPTIONS,
+  FormLayoutDialog,
+} from "../components/FormLayoutDialog";
 import { LEVEL_LABELS, ORDER, PRESET_COLORS } from "../constants/levels";
 import { useSettings } from "../hooks/useSettings";
 import { styles } from "../styles/settingsPageStyles";
@@ -23,13 +31,12 @@ export default function SettingsPage() {
     resetColors,
     updateFormLayout,
   } = useSettings();
-  const [userName, setUserName] = useState("");
+  const [nameDraft, setNameDraft] = useState("");
+  const [activeDialog, setActiveDialog] = useState<"name" | "layout" | null>(
+    null,
+  );
   const [selectedLevel, setSelectedLevel] = useState<string | null>(null);
   const [colorState, setColorState] = useState({ r: 0, g: 0, b: 0 });
-
-  useEffect(() => {
-    setUserName(settings.userName);
-  }, [settings.userName]);
 
   const handleLevelToggle = (level: string) => {
     if (selectedLevel === level) {
@@ -49,96 +56,66 @@ export default function SettingsPage() {
     }
   };
 
+  const openNameDialog = () => {
+    setNameDraft("");
+    setActiveDialog("name");
+  };
+
+  const saveUserName = async () => {
+    const saved = await updateUserName(nameDraft.trim());
+    if (saved) {
+      setActiveDialog(null);
+    } else {
+      Alert.alert("Couldn't save name", "Please try again.");
+    }
+  };
+
+  const selectedLayout =
+    FORM_LAYOUT_OPTIONS.find(
+      (option) => option.value === settings.formLayout,
+    ) ?? FORM_LAYOUT_OPTIONS[0];
+
   return (
-    <ScrollView style={styles.container}>
-      {/* Header Section */}
-      <View style={styles.header}>
-        <TouchableOpacity onPress={() => router.back()}>
-          <Ionicons name="chevron-back" size={28} color="#007bff" />
-        </TouchableOpacity>
-        <Text style={styles.headerTitle}>Settings</Text>
-        <View style={{ width: 28 }} />
-      </View>
-
-      {/* User Name Section */}
+    <ScrollView
+      style={styles.container}
+      contentContainerStyle={styles.contentContainer}
+    >
       <View style={styles.section}>
-        <Text style={styles.sectionTitle}>User Name</Text>
-        <TextInput
-          style={styles.input}
-          value={userName}
-          onChangeText={setUserName}
-          placeholder="Enter your name"
-          placeholderTextColor="#999"
-        />
-        <TouchableOpacity
-          style={styles.button}
-          onPress={() =>
-            updateUserName(userName).then(() => Alert.alert("Success", "Saved"))
-          }
+        <Text style={styles.sectionTitle}>Preferences</Text>
+        <Pressable
+          accessibilityRole="button"
+          style={styles.settingSummaryRow}
+          onPress={openNameDialog}
         >
-          <Text style={styles.buttonText}>Save Name</Text>
-        </TouchableOpacity>
-      </View>
-
-      <View style={styles.section}>
-        <Text style={styles.sectionTitle}>Form Layout</Text>
-        <Text style={styles.layoutDescription}>
-          Choose how the FASTER entry form is divided into pages.
-        </Text>
-        {(
-          [
-            {
-              value: "single-page",
-              title: "Everything on one page",
-              description:
-                "Show each level's questions directly below its checkboxes.",
-            },
-            {
-              value: "questions-page",
-              title: "Checkboxes, then questions",
-              description:
-                "Put all level checkboxes on one page and all questions on another.",
-            },
-            {
-              value: "level-pages",
-              title: "One page per level",
-              description:
-                "Give each FASTER level its own page with checkboxes and questions.",
-            },
-          ] as const
-        ).map((option) => {
-          const selected = settings.formLayout === option.value;
-          return (
-            <TouchableOpacity
-              key={option.value}
-              accessibilityRole="radio"
-              accessibilityState={{ selected }}
-              style={[
-                styles.layoutOption,
-                selected && styles.selectedLayoutOption,
-              ]}
-              onPress={() => updateFormLayout(option.value)}
-            >
-              <View style={styles.layoutOptionText}>
-                <Text style={styles.layoutOptionTitle}>{option.title}</Text>
-                <Text style={styles.layoutOptionDescription}>
-                  {option.description}
-                </Text>
-              </View>
-              <Ionicons
-                name={selected ? "radio-button-on" : "radio-button-off"}
-                size={22}
-                color={selected ? "#007bff" : "#777"}
-              />
-            </TouchableOpacity>
-          );
-        })}
+          <View style={styles.settingSummaryText}>
+            <Text style={styles.settingLabel}>User name</Text>
+            <Text style={styles.settingValue} numberOfLines={1}>
+              {settings.userName.trim() || "Not set"}
+            </Text>
+          </View>
+          <Ionicons name="chevron-forward" size={20} color="#8a8a8a" />
+        </Pressable>
+        <Pressable
+          accessibilityRole="button"
+          style={styles.settingSummaryRow}
+          onPress={() => setActiveDialog("layout")}
+        >
+          <View style={styles.settingSummaryText}>
+            <Text style={styles.settingLabel}>Form layout</Text>
+            <Text style={styles.settingValue} numberOfLines={1}>
+              {selectedLayout.title}
+            </Text>
+          </View>
+          <Ionicons name="chevron-forward" size={20} color="#8a8a8a" />
+        </Pressable>
       </View>
 
       {/* Level Colors Section */}
       <View style={styles.section}>
         <View style={styles.sectionHeader}>
-          <Text style={styles.sectionTitle}>Level Colors</Text>
+          <Text style={[styles.sectionTitle, styles.sectionHeaderTitle]}>
+            Level Colors
+          </Text>
           <TouchableOpacity onPress={resetColors}>
             <Text style={styles.resetLink}>Reset all to Default</Text>
           </TouchableOpacity>
@@ -246,6 +223,61 @@ export default function SettingsPage() {
           </View>
         ))}
       </View>
+
+      <Modal
+        visible={activeDialog === "name"}
+        transparent
+        animationType="fade"
+        onRequestClose={() => setActiveDialog(null)}
+      >
+        <KeyboardAvoidingView
+          style={styles.modalOverlay}
+          behavior={Platform.OS === "ios" ? "padding" : "height"}
+        >
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel="Close dialog"
+            style={StyleSheet.absoluteFill}
+            onPress={() => setActiveDialog(null)}
+          />
+          <View style={styles.modalCard} accessibilityViewIsModal>
+            <Text style={styles.modalTitle}>User name</Text>
+            <Text style={styles.modalDescription}>
+              Choose the name shown on your home page.
+            </Text>
+            <TextInput
+              autoFocus
+              style={styles.modalInput}
+              value={nameDraft}
+              onChangeText={setNameDraft}
+              placeholder="Enter your name"
+              placeholderTextColor="#999"
+              returnKeyType="done"
+              onSubmitEditing={saveUserName}
+            />
+            <View style={styles.modalActions}>
+              <Pressable
+                style={[styles.modalAction, styles.cancelAction]}
+                onPress={() => setActiveDialog(null)}
+              >
+                <Text style={styles.cancelActionText}>Cancel</Text>
+              </Pressable>
+              <Pressable
+                style={[styles.modalAction, styles.confirmAction]}
+                onPress={saveUserName}
+              >
+                <Text style={styles.confirmActionText}>Save</Text>
+              </Pressable>
+            </View>
+          </View>
+        </KeyboardAvoidingView>
+      </Modal>
+      <FormLayoutDialog
+        visible={activeDialog === "layout"}
+        selectedLayout={settings.formLayout}
+        onClose={() => setActiveDialog(null)}
+        onSelect={updateFormLayout}
+      />
     </ScrollView>
   );
 }

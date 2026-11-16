@@ -32,18 +32,12 @@ export const styles = StyleSheet.create({
     fontWeight: "700",
     marginBottom: 12,
   },
-  floatingNavigation: {
-    position: "absolute",
-    left: 16,
-    right: 16,
-    padding: 10,
+  navigationFooter: {
+    paddingHorizontal: 16,
+    paddingTop: 10,
     backgroundColor: "#fff",
-    borderRadius: 12,
-    shadowColor: "#000",
-    shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.2,
-    shadowRadius: 6,
-    elevation: 6,
+    borderTopColor: "#ddd",
+    borderTopWidth: StyleSheet.hairlineWidth,
   },
   pageNavigation: {
     flexDirection: "row",
