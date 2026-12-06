@@ -9,17 +9,17 @@ Ctrl + Shift + V to preview Markdown
 
 # FASTER Scale Mobile App
 
-_This app is based off of the FASTER Scale created by Pure Desire Ministries. I am not affiliated in any way with Pure Desire, and the content of this app has not been officially licensed or endorsed by Pure Desire (yet)._
+_This app is based off of material created by [Pure Desire Ministries](https://puredesire.org). I am not affiliated in any way with Pure Desire, and the content of this app has not been officially licensed or endorsed by Pure Desire (yet)._
 
 ### **This app is a work in progress. Any part of it is liable to change during the development process. Use at your own discretion**
 
 ## Overview
 
-&nbsp;&nbsp;&nbsp;&nbsp;The FASTER\* Mobile Tracker, henceforth referred to as “app,” is designed to be an accountability tool to help those on the path to recovery from addiction. The content itself is largely based on the FASTER Scale created and used by Pure Desire in their recovery curriculums. This app is designed to be an easy way for people to access and maintain a log of their FASTER Scale entries on their cell phones or tablets that can be easily shared with their accountability partners.
+&nbsp;&nbsp;&nbsp;&nbsp;The FASTER scale is an accountability tool created by Pure Desire to help those on the path to recovery from addiction. The tool is primarily used for and by people recovering from sexual addiction, but the concepts can easily be applied to any form of addiction.
 
-&nbsp;&nbsp;&nbsp;&nbsp;I am building this app because I feel it would be useful in my own recovery journey, and when bringing up the idea to my own accountability partners, they have expressed interest as well, so I feel like the audience is definitely there.
+&nbsp;&nbsp;&nbsp;&nbsp;FASTER is an acronym that stands for “**F**orgetting Priorities,” “**A**nxiety,” “**S**peeding Up,” “**T**icked Off,” “**E**xhausted,” and “**R**elapse.” These seven levels help a recovering addict identify the emotional and mental thought processes that lead to relapse. And hopefully, by being able to identify where on the scale they are, the recovering addict may be able to course-correct and return to living in sobriety, or "Restoration" as Pure Desire calls it. A PDF version of the FASTER Scale may be downloaded for free from Pure Desire's own website [here](https://puredesire.org/tools).
 
-- FASTER is an acronym that stands for “Forgetting Priorities,” “Anxiety,” “Speeding Up,” “Ticked Off,” “Exhausted,” and “Relapse.” These seven levels are supposed to help a recovering addict figure out what their current mental state is, and pinpoint how they can get back to living in “Restoration” (the silent, invisible ‘R’ at the beginning of FASTER).
+&nbsp;&nbsp;&nbsp;&nbsp;This app, the FASTER Mobile Tracker, is being developed as an interactive, portable alternative to the official PDF. I am building this app primarily because I feel it would be useful in my own recovery journey, however when I have brought up the idea of a mobile app version of the FASTER scale to fellow addicts, they too have expressed an interest in the idea, and so I believe this tool may one day be distributed on the official app stores. Potentially by Pure Desire themselves, but I have yet to pitch the app to them as I still have things I would like to implement before then.
 
 ## Installation
 
@@ -32,26 +32,33 @@ There is currently no support for iOS devices, though I do plan on adding it at 
 Current
 
 <ul>
-  <li> Add, edit, and delete FASTER entries for any day
-  <li> View all your entries in a nice, color-coordinated Calendar-style view
-  <li> Change the colors used to represent each level of the FASTER scale (you can also reset them back to their default values)
-  <li> Set a custom username (that currently does nothing)
+  <li> Add, edit, and delete FASTER entries for any day</li>
+  <li> **NEW** Go deeper with additional questions designed to really make you think about your behaviors</li>
+  <li> **NEW** Change the layout of the FASTER form in the settings menu
+  <ul>
+    <li> Original layout: All checkboxes and all questions are on a single page</li>
+    <li> 2-Page Layout: Checkboxes and questions are on separate pages</li>
+    <li> 7-Page Layout: Each level of the scale is on its own page with checkboxes and questions together</li>
+  </ul>
+  <li> View all your entries in a nice, color-coordinated Calendar-style view</li>
+  <li> Change the colors used to represent each level of the FASTER scale (you can also reset them back to their default values)</li>
+  <li> Set a custom username that is displayed on the main page</li>
 </ul>
 
 Planned
 
 <ul>
-  <li> View statistics of your progress
-  <li> Share your progress with whoever you want
-  <li> Review entries of those who have shared with you
-  <li> Export individual entries as PDFs
-  <li> Export entire month or year as PDF?
-  <li> Additional features as I think of them
+  <li> View statistics of your progress</li>
+  <li> Share your progress with whoever you want</li>
+  <li> Review entries of those who have shared with you</li>
+  <li> Export individual entries or bulk statistics</li>
+  <li> Export and import all your data to and from the cloud (for transfer between devices)</li>
+  <li> The option to fill out Pure Desire's "Crash Site Analysis" in case of relapse</li>
+  <li> Additional features as I think of them</li>
 </ul>
 
 ## Known Bugs
 
-- Home page does not reflect changes to User Name property in settings
 - RBG sliders don't like to stay in place when manually moved, unless set to 0 or 255
 
 ## Feedback
@@ -61,6 +68,8 @@ Planned
 &nbsp;&nbsp;&nbsp;&nbsp;I do, at some point, plan on including a built-in feedback feature, but for now, feel free to reach out to me with any questions, concerns, reviews, whatever. You should be able to find my email in my GitHub profile, but if you can't find it (or don't want to go to the effort), then it's alexhamilton.code@gmail.com
 
 ## Screenshots
+
+_Note, screenshots are slightly out of date_
 
 <img src="screenshots/home.jpg" width="500">
 
