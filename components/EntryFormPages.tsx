@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from "react";
-import { useWatch } from "react-hook-form";
 import type { Control } from "react-hook-form";
+import { useWatch } from "react-hook-form";
 import {
   Keyboard,
   Pressable,
@@ -9,14 +9,14 @@ import {
   View,
 } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { CheckboxGroup } from "./CheckboxGroup";
-import { LevelQuestions } from "./levelQuestions";
 import { LEVEL_LABELS, ORDER } from "../constants/levels";
 import { levelOptions } from "../data/levelOptions";
-import type { FormLayout, LevelColors } from "../hooks/useSettings";
 import { useOrientation } from "../hooks/useOrientation";
+import type { FormLayout, LevelColors } from "../hooks/useSettings";
 import { styles } from "../styles/formStyles";
 import type { EntryFormValues } from "../types/entry";
+import { CheckboxGroup } from "./CheckboxGroup";
+import { LevelQuestions } from "./levelQuestions";
 
 type EntryFormPagesProps = {
   control: Control<EntryFormValues>;
@@ -57,18 +57,30 @@ export function EntryFormPages({
   }, [formLayout]);
 
   useEffect(() => {
-    const showSubscription = Keyboard.addListener("keyboardDidShow", () =>
-      setIsKeyboardVisible(true),
-    );
-    const hideSubscription = Keyboard.addListener("keyboardDidHide", () =>
-      setIsKeyboardVisible(false),
-    );
+    const showSubscription = Keyboard.addListener("keyboardDidShow", (event) => {
+      if (__DEV__) {
+        console.log("[EntryForm] keyboardDidShow", {
+          height: event.endCoordinates.height,
+          screenY: event.endCoordinates.screenY,
+          bottomInset: insets.bottom,
+        });
+      }
+      setIsKeyboardVisible(true);
+    });
+    const hideSubscription = Keyboard.addListener("keyboardDidHide", () => {
+      if (__DEV__) {
+        console.log("[EntryForm] keyboardDidHide", {
+          bottomInset: insets.bottom,
+        });
+      }
+      setIsKeyboardVisible(false);
+    });
 
     return () => {
       showSubscription.remove();
       hideSubscription.remove();
     };
-  }, []);
+  }, [insets.bottom]);
 
   const renderLevelQuestions = (level: string) => (
     <LevelQuestions
@@ -152,66 +164,68 @@ export function EntryFormPages({
         )}
       </ScrollView>
 
-      {!isKeyboardVisible && (
-        <View
-          style={[
-            styles.navigationFooter,
-            { paddingBottom: Math.max(insets.bottom, 8) },
-          ]}
-        >
-          {pageCount > 1 && (
-            <Text style={styles.pageIndicator}>
-              {formLayout === "level-pages"
-                ? `${LEVEL_LABELS[currentLevel ?? ""]} (${pageIndex + 1} of ${pageCount})`
-                : getPageLabel(pageIndex)}
-            </Text>
-          )}
-          <View style={styles.pageNavigation}>
-            {pageCount > 1 ? (
-              <Pressable
-                disabled={pageIndex === 0}
-                onPress={() => setPageIndex((index) => index - 1)}
-                style={[
-                  styles.pageButton,
-                  pageIndex === 0 && styles.disabledPageButton,
-                ]}
-              >
-                <Text style={styles.pageButtonText} numberOfLines={2}>
-                  {pageIndex === 0
-                    ? "Previous"
-                    : `← ${getPageLabel(pageIndex - 1)}`}
-                </Text>
-              </Pressable>
-            ) : (
-              <View style={styles.pageButtonSpacer} />
-            )}
+      <View
+        style={[
+          styles.navigationFooter,
+          {
+            paddingBottom: isKeyboardVisible
+              ? 8
+              : Math.max(insets.bottom, 8),
+          },
+        ]}
+      >
+        {pageCount > 1 && (
+          <Text style={styles.pageIndicator}>
+            {formLayout === "level-pages"
+              ? `${LEVEL_LABELS[currentLevel ?? ""]} (${pageIndex + 1} of ${pageCount})`
+              : getPageLabel(pageIndex)}
+          </Text>
+        )}
+        <View style={styles.pageNavigation}>
+          {pageCount > 1 ? (
             <Pressable
-              onPress={onSave}
-              style={[styles.pageButton, styles.savePageButton]}
+              disabled={pageIndex === 0}
+              onPress={() => setPageIndex((index) => index - 1)}
+              style={[
+                styles.pageButton,
+                pageIndex === 0 && styles.disabledPageButton,
+              ]}
             >
-              <Text style={styles.pageButtonText}>Save</Text>
+              <Text style={styles.pageButtonText} numberOfLines={2}>
+                {pageIndex === 0
+                  ? "Previous"
+                  : `← ${getPageLabel(pageIndex - 1)}`}
+              </Text>
             </Pressable>
-            {pageCount > 1 ? (
-              <Pressable
-                disabled={pageIndex === pageCount - 1}
-                onPress={() => setPageIndex((index) => index + 1)}
-                style={[
-                  styles.pageButton,
-                  pageIndex === pageCount - 1 && styles.disabledPageButton,
-                ]}
-              >
-                <Text style={styles.pageButtonText} numberOfLines={2}>
-                  {pageIndex === pageCount - 1
-                    ? "Last page"
-                    : `${getPageLabel(pageIndex + 1)} →`}
-                </Text>
-              </Pressable>
-            ) : (
-              <View style={styles.pageButtonSpacer} />
-            )}
-          </View>
+          ) : (
+            <View style={styles.pageButtonSpacer} />
+          )}
+          <Pressable
+            onPress={onSave}
+            style={[styles.pageButton, styles.savePageButton]}
+          >
+            <Text style={styles.pageButtonText}>Save</Text>
+          </Pressable>
+          {pageCount > 1 ? (
+            <Pressable
+              disabled={pageIndex === pageCount - 1}
+              onPress={() => setPageIndex((index) => index + 1)}
+              style={[
+                styles.pageButton,
+                pageIndex === pageCount - 1 && styles.disabledPageButton,
+              ]}
+            >
+              <Text style={styles.pageButtonText} numberOfLines={2}>
+                {pageIndex === pageCount - 1
+                  ? "Last page"
+                  : `${getPageLabel(pageIndex + 1)} →`}
+              </Text>
+            </Pressable>
+          ) : (
+            <View style={styles.pageButtonSpacer} />
+          )}
         </View>
-      )}
+      </View>
     </>
   );
 }

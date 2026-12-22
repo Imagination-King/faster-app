@@ -14,10 +14,9 @@ import { SubmitHandler, useForm } from "react-hook-form";
 import {
   ActivityIndicator,
   KeyboardAvoidingView,
-  Platform,
   Pressable,
   Text,
-  View,
+  View
 } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { EntryFormPages } from "../../components/EntryFormPages";
@@ -150,8 +149,19 @@ export default function EntryForm() {
 
   return (
     <KeyboardAvoidingView
-      behavior={Platform.OS === "ios" ? "padding" : "height"}
-      keyboardVerticalOffset={headerHeight}
+      behavior={"padding"}
+      keyboardVerticalOffset={0}
+      onLayout={({ nativeEvent }) => {
+        if (__DEV__) {
+          const { x, y, width, height } = nativeEvent.layout;
+          console.log("[EntryForm] KeyboardAvoidingView layout", {
+            x,
+            y,
+            width,
+            height,
+          });
+        }
+      }}
       style={styles.screen}
     >
       <EntryFormPages
