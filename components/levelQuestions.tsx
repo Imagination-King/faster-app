@@ -1,5 +1,5 @@
 import { Picker } from "@react-native-picker/picker";
-import React from "react";
+import React, { useRef } from "react";
 import {
     Controller,
     useForm,
@@ -18,11 +18,16 @@ export function LevelQuestions({
     control,
     level,
     checkedOptions,
+    onAnswerFocus,
+    onAnswerLayout,
 }: {
     control: ReturnType<typeof useForm<EntryFormValues>>["control"];
     level: string;
     checkedOptions: (typeof levelOptions)[number][];
+    onAnswerFocus: (answerField: View | null) => void;
+    onAnswerLayout: (answerField: View | null) => void;
 }) {
+    const answerFieldRefs = useRef<Record<number, View | null>>({});
     const selectedOptions = useWatch({
         control,
         name: `levelResponses.${level}.selectedOptions`,
@@ -91,7 +96,18 @@ export function LevelQuestions({
 
             {selectedOption &&
                 ([0, 1, 2] as const).map((answerIndex) => (
-                    <View key={answerIndex} style={styles.answerField}>
+                    <View
+                        key={answerIndex}
+                        ref={(answerField) => {
+                            answerFieldRefs.current[answerIndex] = answerField;
+                        }}
+                        onLayout={() =>
+                            onAnswerLayout(
+                                answerFieldRefs.current[answerIndex] ?? null,
+                            )
+                        }
+                        style={styles.answerField}
+                    >
                         <Text style={styles.questionLabel}>
                             {answerIndex === 0
                                 ? "1: How does this affect you? How does it make you feel in the moment?"
@@ -107,6 +123,11 @@ export function LevelQuestions({
                                     value={field.value}
                                     onChangeText={field.onChange}
                                     onBlur={field.onBlur}
+                                    onFocus={() =>
+                                        onAnswerFocus(
+                                            answerFieldRefs.current[answerIndex],
+                                        )
+                                    }
                                 />
                             )}
                         />

@@ -6,10 +6,12 @@ export function GrowingTextInput({
     value,
     onChangeText,
     onBlur,
+    onFocus,
 }: {
     value: string;
     onChangeText: (value: string) => void;
     onBlur: () => void;
+    onFocus: () => void;
 }) {
     const [height, setHeight] = useState(60);
 
@@ -21,6 +23,7 @@ export function GrowingTextInput({
             value={value}
             onChangeText={onChangeText}
             onBlur={onBlur}
+            onFocus={onFocus}
             onContentSizeChange={(event) =>
                 setHeight(Math.max(60, event.nativeEvent.contentSize.height))
             }

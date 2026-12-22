@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from "react";
+import React, { useCallback, useEffect, useRef, useState } from "react";
 import type { Control } from "react-hook-form";
 import { useWatch } from "react-hook-form";
 import {
@@ -18,6 +18,9 @@ import type { EntryFormValues } from "../types/entry";
 import { CheckboxGroup } from "./CheckboxGroup";
 import { LevelQuestions } from "./levelQuestions";
 
+const ANSWER_FIELD_CLEARANCE = 25;
+const MIN_SCROLL_ADJUST = 10;
+
 type EntryFormPagesProps = {
   control: Control<EntryFormValues>;
   formLayout: FormLayout;
@@ -35,6 +38,11 @@ export function EntryFormPages({
   const orientation = useOrientation();
   const [pageIndex, setPageIndex] = useState(0);
   const [isKeyboardVisible, setIsKeyboardVisible] = useState(false);
+  const scrollViewportRef = useRef<View | null>(null);
+  const scrollViewRef = useRef<ScrollView | null>(null);
+  const scrollOffset = useRef(0);
+  const focusedAnswerField = useRef<View | null>(null);
+  const isKeyboardVisibleRef = useRef(false);
   const selectedOptions = useWatch({ control, name: "checkboxGroup" }) ?? [];
   const pageCount =
     formLayout === "level-pages"
@@ -56,6 +64,64 @@ export function EntryFormPages({
     setPageIndex(0);
   }, [formLayout]);
 
+  const scrollFocusedAnswerIntoView = useCallback(() => {
+    const scrollViewport = scrollViewportRef.current;
+    const scrollView = scrollViewRef.current;
+    const answerField = focusedAnswerField.current;
+
+    if (!scrollViewport || !scrollView || !answerField) return;
+
+    scrollViewport.measureInWindow(
+      (_scrollX, scrollY, _scrollWidth, scrollHeight) => {
+        answerField.measureInWindow(
+          (_fieldX, fieldY, _fieldWidth, fieldHeight) => {
+            const visibleTop = scrollY + ANSWER_FIELD_CLEARANCE;
+            const visibleBottom = scrollY + scrollHeight - ANSWER_FIELD_CLEARANCE;
+            const fieldBottom = fieldY + fieldHeight;
+            let scrollDelta = 0;
+
+            if (fieldBottom > visibleBottom) {
+              scrollDelta = fieldBottom - visibleBottom;
+            } else if (fieldY < visibleTop) {
+              scrollDelta = fieldY - visibleTop;
+            }
+
+            if (Math.abs(scrollDelta) > MIN_SCROLL_ADJUST) {
+              scrollView.scrollTo({
+                y: Math.max(0, scrollOffset.current + scrollDelta),
+                animated: false,
+              });
+            }
+          },
+        );
+      },
+    );
+  }, []);
+
+  const handleAnswerFocus = useCallback(
+    (answerField: View | null) => {
+      focusedAnswerField.current = answerField;
+
+      if (isKeyboardVisibleRef.current) {
+        requestAnimationFrame(scrollFocusedAnswerIntoView);
+      }
+    },
+    [scrollFocusedAnswerIntoView],
+  );
+
+  const handleAnswerLayout = useCallback(
+    (answerField: View | null) => {
+      if (
+        answerField &&
+        answerField === focusedAnswerField.current &&
+        isKeyboardVisibleRef.current
+      ) {
+        requestAnimationFrame(scrollFocusedAnswerIntoView);
+      }
+    },
+    [scrollFocusedAnswerIntoView],
+  );
+
   useEffect(() => {
     const showSubscription = Keyboard.addListener("keyboardDidShow", (event) => {
       if (__DEV__) {
@@ -65,7 +131,9 @@ export function EntryFormPages({
           bottomInset: insets.bottom,
         });
       }
+      isKeyboardVisibleRef.current = true;
       setIsKeyboardVisible(true);
+      requestAnimationFrame(scrollFocusedAnswerIntoView);
     });
     const hideSubscription = Keyboard.addListener("keyboardDidHide", () => {
       if (__DEV__) {
@@ -73,6 +141,8 @@ export function EntryFormPages({
           bottomInset: insets.bottom,
         });
       }
+      isKeyboardVisibleRef.current = false;
+      focusedAnswerField.current = null;
       setIsKeyboardVisible(false);
     });
 
@@ -80,7 +150,7 @@ export function EntryFormPages({
       showSubscription.remove();
       hideSubscription.remove();
     };
-  }, [insets.bottom]);
+  }, [insets.bottom, scrollFocusedAnswerIntoView]);
 
   const renderLevelQuestions = (level: string) => (
     <LevelQuestions
@@ -91,78 +161,92 @@ export function EntryFormPages({
         (option) =>
           option.level === level && selectedOptions.includes(option.value),
       )}
+      onAnswerFocus={handleAnswerFocus}
+      onAnswerLayout={handleAnswerLayout}
     />
   );
 
   return (
     <>
-      <ScrollView
-        key={`${formLayout}-${pageIndex}`}
-        style={[
-          styles.container,
-          orientation === "landscape" && styles.landscapeContainer,
-        ]}
-        contentContainerStyle={[
-          styles.contentContainer,
-          { flexGrow: 1, paddingBottom: 16 },
-        ]}
-        keyboardShouldPersistTaps="handled"
-        keyboardDismissMode="on-drag"
-      >
-        <Text style={styles.formTitle}>FASTER Scale</Text>
+      <View ref={scrollViewportRef} style={styles.container}>
+        <ScrollView
+          ref={scrollViewRef}
+          key={`${formLayout}-${pageIndex}`}
+          onLayout={() => {
+            if (isKeyboardVisibleRef.current) {
+              requestAnimationFrame(scrollFocusedAnswerIntoView);
+            }
+          }}
+          onScroll={(event) => {
+            scrollOffset.current = event.nativeEvent.contentOffset.y;
+          }}
+          scrollEventThrottle={16}
+          style={[
+            styles.container,
+            orientation === "landscape" && styles.landscapeContainer,
+          ]}
+          contentContainerStyle={[
+            styles.contentContainer,
+            { flexGrow: 1, paddingBottom: 16 },
+          ]}
+          keyboardShouldPersistTaps="handled"
+          keyboardDismissMode="on-drag"
+        >
+          <Text style={styles.formTitle}>FASTER Scale</Text>
 
-        {formLayout === "single-page" && (
-          <CheckboxGroup
-            control={control}
-            name="checkboxGroup"
-            label="Pick at least 1"
-            options={levelOptions}
-            row
-            renderSectionFooter={renderLevelQuestions}
-          />
-        )}
-
-        {formLayout === "questions-page" &&
-          (pageIndex === 0 ? (
+          {formLayout === "single-page" && (
             <CheckboxGroup
               control={control}
               name="checkboxGroup"
               label="Pick at least 1"
               options={levelOptions}
               row
+              renderSectionFooter={renderLevelQuestions}
             />
-          ) : (
-            <View>
-              <Text style={styles.pageTitle}>Questions for each level</Text>
-              {ORDER.map((level) => (
-                <View key={level} style={styles.questionsPageSection}>
-                  <Text
-                    style={[
-                      styles.questionsPageLevel,
-                      { color: levelColors[level] },
-                    ]}
-                  >
-                    {LEVEL_LABELS[level]}
-                  </Text>
-                  {renderLevelQuestions(level)}
-                </View>
-              ))}
-            </View>
-          ))}
+          )}
 
-        {formLayout === "level-pages" && currentLevel && (
-          <CheckboxGroup
-            control={control}
-            name="checkboxGroup"
-            label="Pick at least 1"
-            options={levelOptions.filter(
-              (option) => option.level === currentLevel,
-            )}
-            row
-            renderSectionFooter={renderLevelQuestions}
-          />
-        )}
-      </ScrollView>
+          {formLayout === "questions-page" &&
+            (pageIndex === 0 ? (
+              <CheckboxGroup
+                control={control}
+                name="checkboxGroup"
+                label="Pick at least 1"
+                options={levelOptions}
+                row
+              />
+            ) : (
+              <View>
+                <Text style={styles.pageTitle}>Questions for each level</Text>
+                {ORDER.map((level) => (
+                  <View key={level} style={styles.questionsPageSection}>
+                    <Text
+                      style={[
+                        styles.questionsPageLevel,
+                        { color: levelColors[level] },
+                      ]}
+                    >
+                      {LEVEL_LABELS[level]}
+                    </Text>
+                    {renderLevelQuestions(level)}
+                  </View>
+                ))}
+              </View>
+            ))}
+
+          {formLayout === "level-pages" && currentLevel && (
+            <CheckboxGroup
+              control={control}
+              name="checkboxGroup"
+              label="Pick at least 1"
+              options={levelOptions.filter(
+                (option) => option.level === currentLevel,
+              )}
+              row
+              renderSectionFooter={renderLevelQuestions}
+            />
+          )}
+        </ScrollView>
+      </View>
 
       <View
         style={[
