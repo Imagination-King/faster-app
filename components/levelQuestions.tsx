@@ -1,3 +1,4 @@
+import { F_QUESTIONS } from "@/constants/faster-questions";
 import { Picker } from "@react-native-picker/picker";
 import React, { useRef } from "react";
 import {
@@ -109,11 +110,7 @@ export function LevelQuestions({
                         style={styles.answerField}
                     >
                         <Text style={styles.questionLabel}>
-                            {answerIndex === 0
-                                ? "1: How does this affect you? How does it make you feel in the moment?"
-                                : answerIndex === 1
-                                    ? "2: How does this affect the important people in your life?"
-                                    : "3: Why do you do this? How does it benefit you?"}
+                            {answerIndex + 1}: {F_QUESTIONS[answerIndex]}
                         </Text>
                         <Controller
                             control={control}

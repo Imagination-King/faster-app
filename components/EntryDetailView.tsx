@@ -1,3 +1,4 @@
+import { F_QUESTIONS } from "@/constants/faster-questions";
 import { LEVEL_LABELS, ORDER } from "@/constants/levels";
 import { styles } from "@/styles/calendarStyles";
 import { ScrollView, Text, View } from "react-native";
@@ -44,7 +45,7 @@ export const EntryDetailView = ({
 
   return (
     <ScrollView style={styles.entryDetailsBox}>
-      <Text style={styles.entryTitle}>Details for {date}</Text>
+      <Text style={styles.entryTitle}>FASTER Scale for {date}</Text>
 
       {ORDER.map((level) => {
         const options = grouped[level] ?? [];
@@ -75,7 +76,7 @@ export const EntryDetailView = ({
                 {reflectionOptions.length > 0 && (
                   <>
                     <Text style={[styles.bulletText, { fontWeight: "600" }]}>
-                      Options to reflect on
+                      Most Powerful Behavior
                     </Text>
                     {reflectionOptions.map((option, index) => (
                       <Text key={index} style={styles.bulletText}>
@@ -88,7 +89,7 @@ export const EntryDetailView = ({
                   answer.trim() ? (
                     <View key={index} style={{ marginTop: 6 }}>
                       <Text style={[styles.bulletText, { fontWeight: "600" }]}>
-                        Question {index + 1}
+                        {F_QUESTIONS[index]}
                       </Text>
                       <Text style={styles.bulletText}>{answer}</Text>
                     </View>

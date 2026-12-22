@@ -1,7 +1,8 @@
 <!--
 //----Useful CLI Commands----//
-npx expo start = launch build environment
-eas build --platform android --profile test = build installable apk
+adb reverse tcp:8081 tcp:8081 = tcp tunneling for testing on wired device
+npx expo start [--go --localhost --clear] = launch build environment
+eas build --platform android --profile preview = build installable apk
 adb logcat \*:S ReactNative:V ReactNativeJS:V = debug apk
 
 Ctrl + Shift + V to preview Markdown
@@ -35,12 +36,13 @@ Current
   <li> Add, edit, and delete FASTER entries for any day
   <li> View all your entries in a nice, color-coordinated Calendar-style view
   <li> Change the colors used to represent each level of the FASTER scale (you can also reset them back to their default values)
-  <li> Set a custom username (that currently does nothing)
+  <li> Set a custom username (that only displays on home page)
 </ul>
 
 Planned
 
 <ul>
+  <li> Fill out the Crash Site Analysis on Relapse days
   <li> View statistics of your progress
   <li> Share your progress with whoever you want
   <li> Review entries of those who have shared with you
