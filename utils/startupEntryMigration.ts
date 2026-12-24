@@ -8,6 +8,7 @@ import {
 
 const ENTRIES_STORAGE_KEY = "entries";
 const CONFLICTS_FILE_NAME = "merge_conflicts.json";
+const CONFLICT_REPORT_STORAGE_KEY = "entryMigrationConflictReport";
 
 export async function inspectEntryMigration(): Promise<EntryMigrationPlan | null> {
   const source = await AsyncStorage.getItem(ENTRIES_STORAGE_KEY);
@@ -16,7 +17,7 @@ export async function inspectEntryMigration(): Promise<EntryMigrationPlan | null
 
 export async function applyEntryMigration(
   plan: EntryMigrationPlan,
-): Promise<string | null> {
+): Promise<boolean> {
   const current = await AsyncStorage.getItem(ENTRIES_STORAGE_KEY);
   if (current !== plan.source) {
     throw new Error(
@@ -24,27 +25,34 @@ export async function applyEntryMigration(
     );
   }
 
-  let conflictsFileUri: string | null = null;
-  if (plan.conflicts.length > 0) {
-    conflictsFileUri = await writeConflictReport(
-      `${JSON.stringify(plan.conflicts, null, 2)}\n`,
-    );
+  const hasConflicts = plan.conflicts.length > 0;
+  if (hasConflicts) {
+    await writeConflictReport(`${JSON.stringify(plan.conflicts, null, 2)}\n`);
   }
 
   await AsyncStorage.setItem(ENTRIES_STORAGE_KEY, plan.migrated);
-  return conflictsFileUri;
+  return hasConflicts;
 }
 
-async function writeConflictReport(contents: string): Promise<string> {
+export async function getEntryMigrationConflictReport(): Promise<string | null> {
   if (Platform.OS === "web") {
-    const blob = new Blob([contents], { type: "application/json" });
-    const url = URL.createObjectURL(blob);
-    const link = document.createElement("a");
-    link.href = url;
-    link.download = CONFLICTS_FILE_NAME;
-    link.click();
-    URL.revokeObjectURL(url);
-    return CONFLICTS_FILE_NAME;
+    return AsyncStorage.getItem(CONFLICT_REPORT_STORAGE_KEY);
+  }
+
+  const documentDirectory = FileSystem.documentDirectory;
+  if (!documentDirectory) {
+    throw new Error("The app document directory is unavailable.");
+  }
+
+  const fileUri = `${documentDirectory}${CONFLICTS_FILE_NAME}`;
+  const fileInfo = await FileSystem.getInfoAsync(fileUri);
+  return fileInfo.exists ? FileSystem.readAsStringAsync(fileUri) : null;
+}
+
+async function writeConflictReport(contents: string): Promise<void> {
+  if (Platform.OS === "web") {
+    await AsyncStorage.setItem(CONFLICT_REPORT_STORAGE_KEY, contents);
+    return;
   }
 
   const documentDirectory = FileSystem.documentDirectory;
@@ -56,7 +64,7 @@ async function writeConflictReport(contents: string): Promise<string> {
   const fileInfo = await FileSystem.getInfoAsync(fileUri);
   if (fileInfo.exists) {
     if ((await FileSystem.readAsStringAsync(fileUri)) === contents) {
-      return fileUri;
+      return;
     }
     throw new Error(
       `${CONFLICTS_FILE_NAME} already exists and contains a different report. Move it before retrying the migration.`,
@@ -64,5 +72,4 @@ async function writeConflictReport(contents: string): Promise<string> {
   }
 
   await FileSystem.writeAsStringAsync(fileUri, contents);
-  return fileUri;
 }

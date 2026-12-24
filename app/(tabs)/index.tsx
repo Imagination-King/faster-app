@@ -1,19 +1,45 @@
 import { useOrientation } from "@/hooks/useOrientation";
 import { useSettings } from "@/hooks/useSettings";
 import { router, useFocusEffect } from "expo-router";
-import { useCallback } from "react";
+import { useCallback, useState } from "react";
 import { SafeAreaView, StyleSheet, Text, View } from "react-native";
 import { ActionCard } from "../../components/ActionCard";
+import { getEntryMigrationConflictReport } from "../../utils/startupEntryMigration";
 
 export default function Index() {
   const orientation = useOrientation();
   const { settings, theme, refreshSettings } = useSettings();
   const isLandscape = orientation === "landscape";
+  const [hasConflictReport, setHasConflictReport] = useState(false);
+  const [conflictReportError, setConflictReportError] = useState(false);
 
   useFocusEffect(
     useCallback(() => {
       void refreshSettings();
     }, [refreshSettings]),
+  );
+
+  useFocusEffect(
+    useCallback(() => {
+      let isActive = true;
+      setConflictReportError(false);
+
+      void getEntryMigrationConflictReport()
+        .then((report) => {
+          if (isActive) setHasConflictReport(report !== null);
+        })
+        .catch((error) => {
+          console.error("Failed to check for a migration conflict report:", error);
+          if (isActive) {
+            setHasConflictReport(false);
+            setConflictReportError(true);
+          }
+        });
+
+      return () => {
+        isActive = false;
+      };
+    }, []),
   );
 
   const displayName = settings.userName || "Friend";
@@ -87,6 +113,18 @@ export default function Index() {
             isSecondary
             onPress={() => router.push("/share")}
           />
+          {hasConflictReport ? (
+            <ActionCard
+              title="View Migration Report"
+              subtitle="Review saved reflections that need attention"
+              onPress={() => router.push("/migration-conflicts")}
+            />
+          ) : null}
+          {conflictReportError ? (
+            <Text style={[styles.reportError, { color: theme.secondaryText }]}>
+              The migration report could not be checked.
+            </Text>
+          ) : null}
         </View>
       </View>
     </SafeAreaView>
@@ -118,6 +156,10 @@ const styles = StyleSheet.create({
     paddingVertical: 12,
     borderRadius: 8,
     alignItems: "center",
+  },
+  reportError: {
+    marginBottom: 12,
+    textAlign: "center",
   },
   welcomeTitle: {
     fontSize: 32,
