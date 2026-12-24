@@ -1,6 +1,7 @@
 import React, { useState } from "react";
 import { TextInput } from "react-native";
 import { styles } from "../styles/formStyles";
+import { useSettings } from "../hooks/useSettings";
 
 export function GrowingTextInput({
     value,
@@ -14,6 +15,7 @@ export function GrowingTextInput({
     onFocus: () => void;
 }) {
     const [height, setHeight] = useState(60);
+    const { theme } = useSettings();
 
     return (
         <TextInput
@@ -28,7 +30,16 @@ export function GrowingTextInput({
                 setHeight(Math.max(60, event.nativeEvent.contentSize.height))
             }
             placeholder="Short answer"
-            style={[styles.answerInput, { height }]}
+            placeholderTextColor={theme.mutedText}
+            style={[
+                styles.answerInput,
+                {
+                    height,
+                    backgroundColor: theme.inputBackground,
+                    color: theme.text,
+                    borderColor: theme.border,
+                },
+            ]}
         />
     );
 }

@@ -1,16 +1,23 @@
 import { StyleSheet, Text, View } from "react-native";
 import { useOrientation } from "../../hooks/useOrientation";
+import { useSettings } from "../../hooks/useSettings";
 
 export default function Calendar() {
   const orientation = useOrientation();
+  const { theme } = useSettings();
   return (
     <View
       style={[
         styles.container,
-        { flexDirection: orientation === "landscape" ? "row" : "column" },
+        {
+          flexDirection: orientation === "landscape" ? "row" : "column",
+          backgroundColor: theme.background,
+        },
       ]}
     >
-      <Text>This is where the share feature goes</Text>
+      <Text style={{ color: theme.text }}>
+        This is where the share feature goes
+      </Text>
     </View>
   );
 }

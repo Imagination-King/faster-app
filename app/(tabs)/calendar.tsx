@@ -19,6 +19,7 @@ import { useSettings } from "../../hooks/useSettings";
 import { styles } from "../../styles/calendarStyles";
 import { StoredEntry } from "../../types/entry";
 import { formatDate } from "../../utils/dateFormatting";
+import type { AppTheme } from "../../hooks/useSettings";
 
 // --- 1. LOCAL TIME FIX ---
 const getLocalISODate = () => {
@@ -39,18 +40,32 @@ const CALENDAR_THEME = {
   },
 };
 
-const CalendarHeader = ({ isToday, onJumpToday }: any) => (
+const CalendarHeader = ({
+  isToday,
+  onJumpToday,
+  theme,
+}: {
+  isToday: boolean;
+  onJumpToday: () => void;
+  theme: AppTheme;
+}) => (
   <View>
-    <Text style={styles.headerText}>Select a Date</Text>
+    <Text style={[styles.headerText, { color: theme.text }]}>
+      Select a Date
+    </Text>
     <Pressable
-      style={[styles.jumpButton, isToday && styles.jumpDisabled]}
+      style={[
+        styles.jumpButton,
+        { backgroundColor: theme.accent, borderColor: theme.accent },
+        isToday && styles.jumpDisabled,
+      ]}
       disabled={isToday}
       onPress={onJumpToday}
     >
       <Text
         style={[
           styles.buttonText,
-          isToday && { color: "#007bff", fontStyle: "italic" },
+          isToday && { color: theme.text, fontStyle: "italic" },
         ]}
       >
         {isToday ? "Today is already selected" : "Jump to Today"}
@@ -61,9 +76,22 @@ const CalendarHeader = ({ isToday, onJumpToday }: any) => (
 
 export default function CalendarPage() {
   const orientation = useOrientation();
-  const { settings } = useSettings();
+  const { settings, theme } = useSettings();
   const LEVEL_COLORS = settings.levelColors;
   const isLandscape = orientation === "landscape";
+  const calendarTheme = {
+    ...CALENDAR_THEME,
+    backgroundColor: theme.background,
+    calendarBackground: theme.surface,
+    textSectionTitleColor: theme.secondaryText,
+    selectedDayBackgroundColor: theme.accent,
+    selectedDayTextColor: "#ffffff",
+    todayTextColor: theme.accent,
+    dayTextColor: theme.text,
+    textDisabledColor: theme.mutedText,
+    monthTextColor: theme.text,
+    arrowColor: theme.accent,
+  };
 
   const localToday = getLocalISODate();
   const [month, setMonth] = useState(localToday);
@@ -131,7 +159,7 @@ export default function CalendarPage() {
 
   return (
     <ScrollView
-      style={styles.container}
+      style={[styles.container, { backgroundColor: theme.background }]}
       contentContainerStyle={styles.contentContainer}
     >
       <View style={isLandscape ? styles.mainSplitView : styles.mainSingleView}>
@@ -139,9 +167,15 @@ export default function CalendarPage() {
           <CalendarHeader
             isToday={selectedDate === localToday}
             onJumpToday={() => handleDateSelect(localToday)}
+            theme={theme}
           />
 
-          <View style={styles.calendarCard}>
+          <View
+            style={[
+              styles.calendarCard,
+              { backgroundColor: theme.surface, borderColor: theme.border },
+            ]}
+          >
             <Calendar
               // --- 2. JUMP TO MONTH FIX ---
               // Using the month as part of the key forces the component to remount
@@ -150,7 +184,7 @@ export default function CalendarPage() {
               current={month}
               onMonthChange={(date) => setMonth(date.dateString)}
               enableSwipeMonths
-              theme={CALENDAR_THEME} // Applied theme here
+              theme={calendarTheme}
               markedDates={markedDates}
               dayComponent={({ date, state, marking }) => (
                 <CalendarDay
@@ -158,6 +192,7 @@ export default function CalendarPage() {
                   state={state}
                   marking={marking}
                   colors={LEVEL_COLORS}
+                  theme={theme}
                   onSelect={handleDateSelect}
                 />
               )}
@@ -176,6 +211,7 @@ export default function CalendarPage() {
             entry={currentEntry}
             date={formatDate(selectedDate)}
             colors={LEVEL_COLORS}
+            theme={theme}
           />
         </View>
       </View>

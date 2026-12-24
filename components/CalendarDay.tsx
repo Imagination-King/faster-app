@@ -1,13 +1,24 @@
 import { styles } from "@/styles/calendarStyles";
 import { Pressable, Text, View } from "react-native";
+import type { AppTheme } from "../hooks/useSettings";
+
+interface CalendarDayProps {
+  date?: { day: number; dateString: string };
+  state?: string;
+  marking?: { selected?: boolean; letter?: string };
+  colors: Record<string, string>;
+  theme: AppTheme;
+  onSelect: (dateString: string) => void;
+}
 
 export const CalendarDay = ({
   date,
   state,
   marking,
   colors,
+  theme,
   onSelect,
-}: any) => {
+}: CalendarDayProps) => {
   if (!date) return null;
 
   const isSelected = marking?.selected;
@@ -18,13 +29,19 @@ export const CalendarDay = ({
   return (
     <Pressable
       onPress={() => onSelect(date.dateString)}
-      style={[styles.dayContainer, isSelected && styles.selectedDate]}
+      style={[
+        styles.dayContainer,
+        { backgroundColor: theme.surface, borderColor: theme.border },
+        isSelected && styles.selectedDate,
+        isSelected && { backgroundColor: theme.accent },
+      ]}
     >
       <Text
         style={[
           styles.dayText,
+          { color: theme.text },
           isSelected && styles.selectedDateText,
-          isExtraDay && styles.extraDayText,
+          isExtraDay && { color: theme.mutedText },
         ]}
       >
         {date.day}
@@ -35,7 +52,7 @@ export const CalendarDay = ({
           style={[
             styles.symbolBadge,
             isExtraDay
-              ? styles.extraSymbolBadge
+              ? [styles.extraSymbolBadge, { backgroundColor: theme.border }]
               : { backgroundColor: badgeColor },
           ]}
         >

@@ -3,6 +3,7 @@ import { LEVEL_LABELS, ORDER } from "@/constants/levels";
 import { levelOptions } from "@/data/levelOptions";
 import { styles } from "@/styles/calendarStyles";
 import { ScrollView, Text, View } from "react-native";
+import type { AppTheme } from "../hooks/useSettings";
 import { StoredEntry } from "../types/entry";
 
 const optionsById = new Map(levelOptions.map((option) => [option.id, option]));
@@ -11,15 +12,19 @@ export const EntryDetailView = ({
   entry,
   date,
   colors,
+  theme,
 }: {
   entry?: StoredEntry;
   date: string;
   colors: Record<string, string>;
+  theme: AppTheme;
 }) => {
   if (!entry) {
     return (
       <View style={styles.emptyEntry}>
-        <Text style={styles.emptyEntryText}>No entry for this date yet.</Text>
+        <Text style={[styles.emptyEntryText, { color: theme.mutedText }]}>
+          No entry for this date yet.
+        </Text>
       </View>
     );
   }
@@ -50,8 +55,20 @@ export const EntryDetailView = ({
     answers?.some((answer) => answer.trim().length > 0) ?? false;
 
   return (
-    <ScrollView style={styles.entryDetailsBox}>
-      <Text style={styles.entryTitle}>FASTER Scale for {date}</Text>
+    <ScrollView
+      style={[
+        styles.entryDetailsBox,
+        { backgroundColor: theme.surface, borderColor: theme.border },
+      ]}
+    >
+      <Text
+        style={[
+          styles.entryTitle,
+          { color: theme.text, borderBottomColor: theme.border },
+        ]}
+      >
+        FASTER Scale for {date}
+      </Text>
 
       {ORDER.map((level) => {
         const options = grouped[level] ?? [];
@@ -73,7 +90,10 @@ export const EntryDetailView = ({
               {LEVEL_LABELS[level]}
             </Text>
             {options.map((option, index) => (
-              <Text key={index} style={styles.bulletText}>
+              <Text
+                key={index}
+                style={[styles.bulletText, { color: theme.secondaryText }]}
+              >
                 • {option}
               </Text>
             ))}
@@ -81,11 +101,22 @@ export const EntryDetailView = ({
               <View style={{ marginTop: 8 }}>
                 {reflectionOptions.length > 0 && (
                   <>
-                    <Text style={[styles.bulletText, { fontWeight: "600" }]}>
+                    <Text
+                      style={[
+                        styles.bulletText,
+                        { fontWeight: "600", color: theme.text },
+                      ]}
+                    >
                       Most Powerful Behavior
                     </Text>
                     {reflectionOptions.map((option, index) => (
-                      <Text key={index} style={styles.bulletText}>
+                      <Text
+                        key={index}
+                        style={[
+                          styles.bulletText,
+                          { color: theme.secondaryText },
+                        ]}
+                      >
                         • {getOptionLabel(option)}
                       </Text>
                     ))}
@@ -94,10 +125,22 @@ export const EntryDetailView = ({
                 {response.answers.map((answer, index) =>
                   answer.trim() ? (
                     <View key={index} style={{ marginTop: 6 }}>
-                      <Text style={[styles.bulletText, { fontWeight: "600" }]}>
+                      <Text
+                        style={[
+                          styles.bulletText,
+                          { fontWeight: "600", color: theme.text },
+                        ]}
+                      >
                         {F_QUESTIONS[index]}
                       </Text>
-                      <Text style={styles.bulletText}>{answer}</Text>
+                      <Text
+                        style={[
+                          styles.bulletText,
+                          { color: theme.secondaryText },
+                        ]}
+                      >
+                        {answer}
+                      </Text>
                     </View>
                   ) : null,
                 )}

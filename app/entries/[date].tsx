@@ -36,6 +36,7 @@ export default function EntryForm() {
   const navigation = useNavigation();
   const {
     settings,
+    theme,
     isLoading: areSettingsLoading,
     updateFormLayout,
   } = useSettings();
@@ -113,7 +114,7 @@ export default function EntryForm() {
             disabled={areSettingsLoading || isEntryLoading}
             style={{ paddingHorizontal: 12 }}
           >
-            <Text style={{ color: "#007AFF", fontWeight: "bold" }}>
+            <Text style={{ color: theme.accent, fontWeight: "bold" }}>
               Save
             </Text>
           </Pressable>
@@ -124,7 +125,7 @@ export default function EntryForm() {
             disabled={areSettingsLoading || isEntryLoading}
             style={{ paddingHorizontal: 8, paddingVertical: 8 }}
           >
-            <Ionicons name="settings-outline" size={22} color="#000000" />
+            <Ionicons name="settings-outline" size={22} color={theme.text} />
           </Pressable>
         </View>
       ),
@@ -136,13 +137,25 @@ export default function EntryForm() {
     navigation,
     openFormLayoutDialog,
     submitButton,
+    theme.accent,
+    theme.text,
   ]);
 
   if (areSettingsLoading || isEntryLoading) {
     return (
-      <View style={[styles.loadingContainer, { paddingBottom: insets.bottom }]}>
-        <ActivityIndicator size="large" color="#007AFF" />
-        <Text style={styles.loadingText}>Loading entry...</Text>
+      <View
+        style={[
+          styles.loadingContainer,
+          {
+            paddingBottom: insets.bottom,
+            backgroundColor: theme.background,
+          },
+        ]}
+      >
+        <ActivityIndicator size="large" color={theme.accent} />
+        <Text style={[styles.loadingText, { color: theme.secondaryText }]}>
+          Loading entry...
+        </Text>
       </View>
     );
   }
@@ -162,12 +175,13 @@ export default function EntryForm() {
           });
         }
       }}
-      style={styles.screen}
+      style={[styles.screen, { backgroundColor: theme.background }]}
     >
       <EntryFormPages
         control={control}
         formLayout={formLayout}
         levelColors={settings.levelColors}
+        theme={theme}
         onSave={submitButton}
       />
       <FormLayoutDialog

@@ -8,7 +8,8 @@ import {
   Text,
   View,
 } from "react-native";
-import { FormLayout } from "../hooks/useSettings";
+import { useSettings } from "../hooks/useSettings";
+import type { FormLayout } from "../hooks/useSettings";
 
 export const FORM_LAYOUT_OPTIONS: {
   value: FormLayout;
@@ -46,6 +47,8 @@ export function FormLayoutDialog({
   onClose: () => void;
   onSelect: (layout: FormLayout) => Promise<boolean>;
 }) {
+  const { theme } = useSettings();
+
   const handleSelect = async (layout: FormLayout) => {
     const saved = await onSelect(layout);
     if (saved) {
@@ -69,9 +72,20 @@ export function FormLayoutDialog({
           style={StyleSheet.absoluteFill}
           onPress={onClose}
         />
-        <View style={styles.card} accessibilityViewIsModal>
-          <Text style={styles.title}>Form layout</Text>
-          <Text style={styles.description}>
+        <View
+          style={[
+            styles.card,
+            {
+              backgroundColor: theme.surface,
+              borderColor: theme.border,
+            },
+          ]}
+          accessibilityViewIsModal
+        >
+          <Text style={[styles.title, { color: theme.text }]}>
+            Form layout
+          </Text>
+          <Text style={[styles.description, { color: theme.secondaryText }]}>
             Choose how the entry form is organized.
           </Text>
           <ScrollView style={styles.options}>
@@ -82,27 +96,47 @@ export function FormLayoutDialog({
                   key={option.value}
                   accessibilityRole="radio"
                   accessibilityState={{ selected }}
-                  style={styles.option}
+                  style={[
+                    styles.option,
+                    { borderBottomColor: theme.border },
+                  ]}
                   onPress={() => handleSelect(option.value)}
                 >
                   <View style={styles.optionText}>
-                    <Text style={styles.optionTitle}>{option.title}</Text>
-                    <Text style={styles.optionDescription}>
+                    <Text style={[styles.optionTitle, { color: theme.text }]}>
+                      {option.title}
+                    </Text>
+                    <Text
+                      style={[
+                        styles.optionDescription,
+                        { color: theme.mutedText },
+                      ]}
+                    >
                       {option.description}
                     </Text>
                   </View>
                   <Ionicons
                     name={selected ? "radio-button-on" : "radio-button-off"}
                     size={22}
-                    color={selected ? "#007bff" : "#777"}
+                    color={selected ? theme.accent : theme.mutedText}
                   />
                 </Pressable>
               );
             })}
           </ScrollView>
           <View style={styles.actions}>
-            <Pressable style={styles.cancelButton} onPress={onClose}>
-              <Text style={styles.cancelText}>Cancel</Text>
+            <Pressable
+              style={[
+                styles.cancelButton,
+                { backgroundColor: theme.secondarySurface },
+              ]}
+              onPress={onClose}
+            >
+              <Text
+                style={[styles.cancelText, { color: theme.secondaryText }]}
+              >
+                Cancel
+              </Text>
             </Pressable>
           </View>
         </View>

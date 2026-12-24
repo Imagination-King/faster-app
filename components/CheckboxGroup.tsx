@@ -10,6 +10,7 @@ import {
 } from "react-native";
 import { LevelOption } from "../data/levelOptions";
 import { useOrientation } from "../hooks/useOrientation";
+import { useSettings } from "../hooks/useSettings";
 
 interface CheckboxGroupProps {
   control: Control<any>;
@@ -32,6 +33,7 @@ export const CheckboxGroup: React.FC<CheckboxGroupProps> = ({
   renderSectionFooter,
 }) => {
   const orientation = useOrientation();
+  const { theme } = useSettings();
   const shouldUseRow = row && orientation !== "landscape";
 
   // Convert values from saved entry back to normal text
@@ -95,7 +97,9 @@ export const CheckboxGroup: React.FC<CheckboxGroupProps> = ({
 
   return (
     <View style={styles.container}>
-      {label && <Text style={styles.label}>{label}</Text>}
+      {label && (
+        <Text style={[styles.label, { color: theme.text }]}>{label}</Text>
+      )}
 
       <Controller
         name={name}
@@ -109,8 +113,17 @@ export const CheckboxGroup: React.FC<CheckboxGroupProps> = ({
           <View>
             {sections.map((section) => (
               <View key={section.key} style={styles.section}>
-                <View style={styles.levelHeader}>
-                  <Text style={styles.levelHeaderText}>{section.title}</Text>
+                <View
+                  style={[
+                    styles.levelHeader,
+                    { backgroundColor: theme.accentSurface },
+                  ]}
+                >
+                  <Text
+                    style={[styles.levelHeaderText, { color: theme.accent }]}
+                  >
+                    {section.title}
+                  </Text>
                 </View>
 
                 <View
@@ -146,7 +159,7 @@ export const CheckboxGroup: React.FC<CheckboxGroupProps> = ({
                             minHeight: ITEM_MIN_HEIGHT,
                             paddingVertical: 10,
                             backgroundColor: pressed
-                              ? "#e6f0ff"
+                              ? theme.pressed
                               : "transparent",
                             borderRadius: 8,
                           },
@@ -158,6 +171,7 @@ export const CheckboxGroup: React.FC<CheckboxGroupProps> = ({
                         >
                           <Checkbox
                             value={checked}
+                            color={checked ? theme.accent : undefined}
                             // onValueChange={(newChecked) => {
                             //   const current = Array.isArray(field.value)
                             //     ? field.value
@@ -175,6 +189,7 @@ export const CheckboxGroup: React.FC<CheckboxGroupProps> = ({
                         <Text
                           style={[
                             styles.optionLabel,
+                            { color: theme.text },
                             { lineHeight: LINE_HEIGHT },
                           ]}
                         >
@@ -196,12 +211,19 @@ export const CheckboxGroup: React.FC<CheckboxGroupProps> = ({
                   )
                 ) : null}
 
-                <View style={styles.sectionSeparator} />
+                <View
+                  style={[
+                    styles.sectionSeparator,
+                    { backgroundColor: theme.border },
+                  ]}
+                />
               </View>
             ))}
 
             {fieldState.error && (
-              <Text style={styles.error}>{fieldState.error.message}</Text>
+              <Text style={[styles.error, { color: "#ef4444" }]}>
+                {fieldState.error.message}
+              </Text>
             )}
           </View>
         )}

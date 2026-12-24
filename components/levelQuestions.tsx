@@ -13,6 +13,7 @@ import {
 import { levelOptions } from "../data/levelOptions";
 import { styles } from "../styles/formStyles";
 import { EntryFormValues } from "../types/entry";
+import { useSettings } from "../hooks/useSettings";
 import { GrowingTextInput } from "./textInput";
 
 export function LevelQuestions({
@@ -28,6 +29,7 @@ export function LevelQuestions({
     onAnswerFocus: (answerField: View | null) => void;
     onAnswerLayout: (answerField: View | null) => void;
 }) {
+    const { theme } = useSettings();
     const answerFieldRefs = useRef<Record<number, View | null>>({});
     const selectedOptions = useWatch({
         control,
@@ -43,7 +45,7 @@ export function LevelQuestions({
         // Most Powerful Behavior prompt don't appear until any behavior is checked
         <View style={styles.questions}>
             {checkedOptions.length === 0 ? (
-                <Text style={styles.noOptions}>
+                <Text style={[styles.noOptions, { color: theme.mutedText }]}>
                     Option unavailable - No behaviors selected
                 </Text>
             ) : (
@@ -64,17 +66,29 @@ export function LevelQuestions({
                                 <Picker
                                     selectedValue={selectedOption}
                                     mode="dropdown"
+                                    dropdownIconColor={theme.secondaryText}
                                     onValueChange={(value: string) =>
                                         field.onChange(value ? [value] : [])
                                     }
-                                    style={styles.selector}
+                                    style={[
+                                        styles.selector,
+                                        {
+                                            backgroundColor: theme.inputBackground,
+                                            color: theme.text,
+                                        },
+                                    ]}
                                 >
-                                    <Picker.Item label="Choose a behavior..." value="" />
+                                    <Picker.Item
+                                        label="Choose a behavior..."
+                                        value=""
+                                        color={theme.text}
+                                    />
                                     {checkedOptions.map((option) => (
                                         <Picker.Item
                                             key={option.value}
                                             label={option.label}
                                             value={option.value}
+                                            color={theme.text}
                                         />
                                     ))}
                                 </Picker>
@@ -86,11 +100,11 @@ export function LevelQuestions({
 
             {/* Digging Deeper Questions don't appear until a behavior is selected */}
             {checkedOptions.length > 0 && !selectedOption ? (
-                <Text style={styles.noOptions}>
+                <Text style={[styles.noOptions, { color: theme.mutedText }]}>
                     Care to dig deeper? Choose one behavior listed above that resonates with you the most, and answer the questions that appear here.
                 </Text>
             ) : checkedOptions.length > 0 ?
-                <Text style={styles.noOptions}>
+                <Text style={[styles.noOptions, { color: theme.mutedText }]}>
                     Answer the following questions about the behavior you selected:
                 </Text> : null
             }
@@ -109,7 +123,12 @@ export function LevelQuestions({
                         }
                         style={styles.answerField}
                     >
-                        <Text style={styles.questionLabel}>
+                        <Text
+                            style={[
+                                styles.questionLabel,
+                                { color: theme.text },
+                            ]}
+                        >
                             {answerIndex + 1}: {F_QUESTIONS[answerIndex]}
                         </Text>
                         <Controller

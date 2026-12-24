@@ -8,6 +8,7 @@ import {
   Pressable,
   StyleSheet,
   ScrollView,
+  Switch,
   Text,
   TextInput,
   TouchableOpacity,
@@ -18,7 +19,12 @@ import {
   FORM_LAYOUT_OPTIONS,
   FormLayoutDialog,
 } from "../components/FormLayoutDialog";
-import { LEVEL_LABELS, ORDER, PRESET_COLORS } from "../constants/levels";
+import {
+  LEVEL_COLOR_SETS,
+  LEVEL_LABELS,
+  ORDER,
+  PRESET_COLORS,
+} from "../constants/levels";
 import { useSettings } from "../hooks/useSettings";
 import { styles } from "../styles/settingsPageStyles";
 import { hexToRgb, rgbToHex } from "../utils/colorConversion";
@@ -26,8 +32,11 @@ import { hexToRgb, rgbToHex } from "../utils/colorConversion";
 export default function SettingsPage() {
   const {
     settings,
+    theme,
     updateUserName,
+    updateDarkMode,
     updateLevelColor,
+    updateLevelColors,
     resetColors,
     updateFormLayout,
   } = useSettings();
@@ -56,6 +65,32 @@ export default function SettingsPage() {
     }
   };
 
+  const applyColorSet = async (colors: Record<string, string>) => {
+    const saved = await updateLevelColors(colors);
+    if (saved) {
+      setSelectedLevel(null);
+    } else {
+      Alert.alert("Couldn't save colors", "Please try again.");
+    }
+  };
+
+  const onResetColors = async () => {
+    const saved = await resetColors();
+    if (saved) {
+      setSelectedLevel(null);
+    } else {
+      Alert.alert("Couldn't reset colors", "Please try again.");
+    }
+  };
+
+  const selectedColorSet = LEVEL_COLOR_SETS.find((colorSet) =>
+    ORDER.every(
+      (level) =>
+        settings.levelColors[level]?.toUpperCase() ===
+        colorSet.colors[level].toUpperCase(),
+    ),
+  );
+
   const openNameDialog = () => {
     setNameDraft("");
     setActiveDialog("name");
@@ -70,6 +105,15 @@ export default function SettingsPage() {
     }
   };
 
+  const onToggleDarkMode = async (isDarkMode: boolean) => {
+    const saved = await updateDarkMode(isDarkMode);
+    if (!saved) {
+      Alert.alert("Couldn't update appearance", "Please try again.");
+      return;
+    }
+    setSelectedLevel(null);
+  };
+
   const selectedLayout =
     FORM_LAYOUT_OPTIONS.find(
       (option) => option.value === settings.formLayout,
@@ -77,71 +121,208 @@ export default function SettingsPage() {
 
   return (
     <ScrollView
-      style={styles.container}
+      style={[styles.container, { backgroundColor: theme.background }]}
       contentContainerStyle={styles.contentContainer}
     >
-      <View style={styles.section}>
-        <Text style={styles.sectionTitle}>Preferences</Text>
+      <View
+        style={[
+          styles.section,
+          { backgroundColor: theme.surface, borderColor: theme.border },
+        ]}
+      >
+        <Text style={[styles.sectionTitle, { color: theme.text }]}>
+          Preferences
+        </Text>
+        <View
+          style={[
+            styles.settingSummaryRow,
+            { borderBottomColor: theme.border },
+          ]}
+        >
+          <View style={styles.settingSummaryText}>
+            <Text style={[styles.settingLabel, { color: theme.text }]}>
+              Dark mode
+            </Text>
+            <Text style={[styles.settingValue, { color: theme.mutedText }]}>
+              {settings.isDarkMode ? "On" : "Off"}
+            </Text>
+          </View>
+          <Switch
+            accessibilityLabel="Dark mode"
+            value={settings.isDarkMode}
+            onValueChange={(value) => void onToggleDarkMode(value)}
+            trackColor={{ false: "#aeb4bc", true: theme.accent }}
+          />
+        </View>
         <Pressable
           accessibilityRole="button"
-          style={styles.settingSummaryRow}
+          style={[
+            styles.settingSummaryRow,
+            { borderBottomColor: theme.border },
+          ]}
           onPress={openNameDialog}
         >
           <View style={styles.settingSummaryText}>
-            <Text style={styles.settingLabel}>User name</Text>
-            <Text style={styles.settingValue} numberOfLines={1}>
+            <Text style={[styles.settingLabel, { color: theme.text }]}>
+              User name
+            </Text>
+            <Text
+              style={[styles.settingValue, { color: theme.mutedText }]}
+              numberOfLines={1}
+            >
               {settings.userName.trim() || "Not set"}
             </Text>
           </View>
-          <Ionicons name="chevron-forward" size={20} color="#8a8a8a" />
+          <Ionicons name="chevron-forward" size={20} color={theme.mutedText} />
         </Pressable>
         <Pressable
           accessibilityRole="button"
-          style={styles.settingSummaryRow}
+          style={[
+            styles.settingSummaryRow,
+            { borderBottomColor: theme.border },
+          ]}
           onPress={() => setActiveDialog("layout")}
         >
           <View style={styles.settingSummaryText}>
-            <Text style={styles.settingLabel}>Form layout</Text>
-            <Text style={styles.settingValue} numberOfLines={1}>
+            <Text style={[styles.settingLabel, { color: theme.text }]}>
+              Form layout
+            </Text>
+            <Text
+              style={[styles.settingValue, { color: theme.mutedText }]}
+              numberOfLines={1}
+            >
               {selectedLayout.title}
             </Text>
           </View>
-          <Ionicons name="chevron-forward" size={20} color="#8a8a8a" />
+          <Ionicons name="chevron-forward" size={20} color={theme.mutedText} />
         </Pressable>
       </View>
 
       {/* Level Colors Section */}
-      <View style={styles.section}>
+      <View
+        style={[
+          styles.section,
+          { backgroundColor: theme.surface, borderColor: theme.border },
+        ]}
+      >
         <View style={styles.sectionHeader}>
-          <Text style={[styles.sectionTitle, styles.sectionHeaderTitle]}>
+          <Text
+            style={[
+              styles.sectionTitle,
+              styles.sectionHeaderTitle,
+              { color: theme.text },
+            ]}
+          >
             Level Colors
           </Text>
-          <TouchableOpacity onPress={resetColors}>
-            <Text style={styles.resetLink}>Reset all to Default</Text>
+          <TouchableOpacity onPress={() => void onResetColors()}>
+            <Text style={[styles.resetLink, { color: theme.accent }]}>
+              Reset to Default
+            </Text>
           </TouchableOpacity>
         </View>
 
+        <Text style={[styles.colorSetLabel, { color: theme.secondaryText }]}>
+          {settings.isDarkMode ? "Dark mode color set" : "Light mode color set"}
+        </Text>
+        <ScrollView
+          horizontal
+          showsHorizontalScrollIndicator={false}
+          contentContainerStyle={styles.colorSetList}
+        >
+          {LEVEL_COLOR_SETS.map((colorSet) => {
+            const isSelected = selectedColorSet?.name === colorSet.name;
+            return (
+              <TouchableOpacity
+                key={colorSet.name}
+                accessibilityRole="radio"
+                accessibilityState={{ checked: isSelected }}
+                accessibilityLabel={`${colorSet.name} color set`}
+                style={[
+                  styles.colorSetCard,
+                  isSelected && styles.colorSetCardSelected,
+                  {
+                    borderColor: isSelected ? theme.accent : theme.border,
+                    backgroundColor: isSelected
+                      ? theme.accentSurface
+                      : theme.secondarySurface,
+                  },
+                ]}
+                onPress={() => void applyColorSet(colorSet.colors)}
+              >
+                <View style={styles.colorSetTitleRow}>
+                  <Text style={[styles.colorSetTitle, { color: theme.text }]}>
+                    {colorSet.name}
+                  </Text>
+                  {isSelected && (
+                    <Ionicons
+                      name="checkmark-circle"
+                      size={18}
+                      color={theme.accent}
+                    />
+                  )}
+                </View>
+                <View style={styles.colorSetBadges}>
+                  {ORDER.map((level) => (
+                    <View
+                      key={level}
+                      style={[
+                        styles.levelBadge,
+                        { backgroundColor: colorSet.colors[level] },
+                      ]}
+                    >
+                      <Text style={styles.levelBadgeText}>{level}</Text>
+                    </View>
+                  ))}
+                </View>
+              </TouchableOpacity>
+            );
+          })}
+        </ScrollView>
+
+        <Text style={[styles.colorSetLabel, { color: theme.secondaryText }]}>
+          Individual level colors
+        </Text>
         {ORDER.map((level) => (
           <View key={level}>
             <TouchableOpacity
-              style={styles.levelRow}
+              style={[
+                styles.levelRow,
+                { borderBottomColor: theme.border },
+              ]}
               onPress={() => handleLevelToggle(level)}
             >
               <View style={styles.levelInfo}>
-                <Text style={styles.levelLabel}>{LEVEL_LABELS[level]}</Text>
-                <Text style={styles.levelCode}>{level}</Text>
+                <Text style={[styles.levelLabel, { color: theme.text }]}>
+                  {LEVEL_LABELS[level]}
+                </Text>
+                <Text style={[styles.levelCode, { color: theme.mutedText }]}>
+                  {level}
+                </Text>
               </View>
               <View
+                accessibilityLabel={`${LEVEL_LABELS[level]} badge preview`}
                 style={[
-                  styles.colorPreview,
+                  styles.levelBadge,
+                  styles.levelBadgeLarge,
                   { backgroundColor: settings.levelColors[level] },
                 ]}
-              />
+              >
+                <Text style={styles.levelBadgeText}>{level}</Text>
+              </View>
             </TouchableOpacity>
 
             {selectedLevel === level && (
-              <View style={styles.colorPickerContainer}>
-                <Text style={styles.colorTip}>
+              <View
+                style={[
+                  styles.colorPickerContainer,
+                  {
+                    backgroundColor: theme.secondarySurface,
+                    borderColor: theme.border,
+                  },
+                ]}
+              >
+                <Text style={[styles.colorTip, { color: theme.secondaryText }]}>
                   Pick a color preset or adjust the RGB sliders below for a
                   custom color.
                 </Text>
@@ -201,7 +382,9 @@ export default function SettingsPage() {
                         ),
                       },
                     ]}
-                  />
+                  >
+                    <Text style={styles.rgbPreviewText}>{selectedLevel}</Text>
+                  </View>
                 </View>
 
                 <View style={styles.buttonRow}>
@@ -240,18 +423,41 @@ export default function SettingsPage() {
             style={StyleSheet.absoluteFill}
             onPress={() => setActiveDialog(null)}
           />
-          <View style={styles.modalCard} accessibilityViewIsModal>
-            <Text style={styles.modalTitle}>User name</Text>
-            <Text style={styles.modalDescription}>
+          <View
+            style={[
+              styles.modalCard,
+              {
+                backgroundColor: theme.surface,
+                borderColor: theme.border,
+              },
+            ]}
+            accessibilityViewIsModal
+          >
+            <Text style={[styles.modalTitle, { color: theme.text }]}>
+              User name
+            </Text>
+            <Text
+              style={[
+                styles.modalDescription,
+                { color: theme.secondaryText },
+              ]}
+            >
               Choose the name shown on your home page.
             </Text>
             <TextInput
               autoFocus
-              style={styles.modalInput}
+              style={[
+                styles.modalInput,
+                {
+                  backgroundColor: theme.inputBackground,
+                  borderColor: theme.border,
+                  color: theme.text,
+                },
+              ]}
               value={nameDraft}
               onChangeText={setNameDraft}
               placeholder="Enter your name"
-              placeholderTextColor="#999"
+              placeholderTextColor={theme.mutedText}
               returnKeyType="done"
               onSubmitEditing={saveUserName}
             />
@@ -260,7 +466,14 @@ export default function SettingsPage() {
                 style={[styles.modalAction, styles.cancelAction]}
                 onPress={() => setActiveDialog(null)}
               >
-                <Text style={styles.cancelActionText}>Cancel</Text>
+                <Text
+                  style={[
+                    styles.cancelActionText,
+                    { color: theme.secondaryText },
+                  ]}
+                >
+                  Cancel
+                </Text>
               </Pressable>
               <Pressable
                 style={[styles.modalAction, styles.confirmAction]}

@@ -7,7 +7,7 @@ import { ActionCard } from "../../components/ActionCard";
 
 export default function Index() {
   const orientation = useOrientation();
-  const { settings, refreshSettings } = useSettings();
+  const { settings, theme, refreshSettings } = useSettings();
   const isLandscape = orientation === "landscape";
 
   useFocusEffect(
@@ -19,11 +19,19 @@ export default function Index() {
   const displayName = settings.userName || "Friend";
 
   return (
-    <SafeAreaView style={styles.container}>
+    <SafeAreaView
+      style={[
+        styles.container,
+        { backgroundColor: settings.isDarkMode ? theme.background : "#007bff" },
+      ]}
+    >
       <View
         style={[
           styles.contentArea,
-          { flexDirection: isLandscape ? "row" : "column" },
+          {
+            flexDirection: isLandscape ? "row" : "column",
+            backgroundColor: settings.isDarkMode ? theme.background : "#007bff",
+          },
         ]}
       >
         {/* Text Section */}
@@ -33,9 +41,23 @@ export default function Index() {
             isLandscape && { flex: 1, alignItems: "flex-start" },
           ]}
         >
-          <Text style={styles.welcomeTitle}>Welcome, {displayName}!</Text>
-          <Text style={styles.welcomeSubtitle}>
-            You've just taken one step closer to true freedom. Let's explore
+          <Text
+            style={[
+              styles.welcomeTitle,
+              { color: settings.isDarkMode ? theme.text : "#ffffff" },
+            ]}
+          >
+            Welcome, {displayName}!
+          </Text>
+          <Text
+            style={[
+              styles.welcomeSubtitle,
+              {
+                color: settings.isDarkMode ? theme.secondaryText : "#e6f0ff",
+              },
+            ]}
+          >
+            You&apos;ve just taken one step closer to true freedom. Let&apos;s explore
             your journey together.
           </Text>
         </View>

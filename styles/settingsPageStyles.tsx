@@ -131,6 +131,43 @@ export const styles = StyleSheet.create({
     fontSize: 14,
     fontWeight: "500",
   },
+  colorSetLabel: {
+    color: "#666",
+    fontSize: 14,
+    fontWeight: "600",
+    marginBottom: 8,
+  },
+  colorSetList: {
+    gap: 10,
+    paddingBottom: 16,
+  },
+  colorSetCard: {
+    width: 218,
+    padding: 12,
+    borderWidth: 1,
+    borderColor: "#e0e0e0",
+    borderRadius: 10,
+    backgroundColor: "#fafafa",
+  },
+  colorSetCardSelected: {
+    borderColor: "#007bff",
+    backgroundColor: "#f4f8ff",
+  },
+  colorSetTitleRow: {
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "space-between",
+    marginBottom: 10,
+  },
+  colorSetTitle: {
+    color: "#333",
+    fontSize: 14,
+    fontWeight: "600",
+  },
+  colorSetBadges: {
+    flexDirection: "row",
+    justifyContent: "space-between",
+  },
 
   // Level Current Colors
   levelRow: {
@@ -159,12 +196,22 @@ export const styles = StyleSheet.create({
     marginBottom: 8,
     fontStyle: "italic",
   },
-  colorPreview: {
-    width: 40,
-    height: 40,
+  levelBadge: {
+    width: 22,
+    height: 22,
     borderRadius: 8,
-    borderWidth: 1,
-    borderColor: "#ddd",
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  levelBadgeLarge: {
+    width: 32,
+    height: 32,
+  },
+  levelBadgeText: {
+    color: "#fff",
+    fontSize: 12,
+    fontWeight: "700",
+    textAlign: "center",
   },
 
   // Level Color Editor
@@ -199,11 +246,18 @@ export const styles = StyleSheet.create({
     flex: 1,
   },
   rgbPreview: {
-    width: 100,
-    height: 100,
-    borderRadius: 12,
-    borderWidth: 2,
+    width: 48,
+    height: 48,
+    borderRadius: 10,
+    alignItems: "center",
+    justifyContent: "center",
+    borderWidth: 1,
     borderColor: "#ddd",
+  },
+  rgbPreviewText: {
+    color: "#fff",
+    fontSize: 18,
+    fontWeight: "700",
   },
 
   // RGB Slider Overrides

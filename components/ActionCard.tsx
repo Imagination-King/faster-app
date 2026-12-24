@@ -1,5 +1,6 @@
 // src/components/ActionCard.tsx
 import { StyleSheet, Text, TouchableOpacity } from "react-native";
+import { useSettings } from "../hooks/useSettings";
 
 interface ActionCardProps {
   title: string;
@@ -14,14 +15,41 @@ export const ActionCard = ({
   onPress,
   isSecondary,
 }: ActionCardProps) => (
-  <TouchableOpacity
-    style={[styles.card, isSecondary && styles.secondaryCard]}
+  <ActionCardContent
+    title={title}
+    subtitle={subtitle}
     onPress={onPress}
-  >
-    <Text style={styles.title}>{title} →</Text>
-    <Text style={styles.subtitle}>{subtitle}</Text>
-  </TouchableOpacity>
+    isSecondary={isSecondary}
+  />
 );
+
+function ActionCardContent({
+  title,
+  subtitle,
+  onPress,
+  isSecondary,
+}: ActionCardProps) {
+  const { theme } = useSettings();
+
+  return (
+    <TouchableOpacity
+      style={[
+        styles.card,
+        {
+          backgroundColor: isSecondary
+            ? theme.secondarySurface
+            : theme.surface,
+        },
+      ]}
+      onPress={onPress}
+    >
+      <Text style={[styles.title, { color: theme.accent }]}>{title} →</Text>
+      <Text style={[styles.subtitle, { color: theme.secondaryText }]}>
+        {subtitle}
+      </Text>
+    </TouchableOpacity>
+  );
+}
 
 const styles = StyleSheet.create({
   card: {

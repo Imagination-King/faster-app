@@ -12,7 +12,7 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { LEVEL_LABELS, ORDER } from "../constants/levels";
 import { levelOptions } from "../data/levelOptions";
 import { useOrientation } from "../hooks/useOrientation";
-import type { FormLayout, LevelColors } from "../hooks/useSettings";
+import type { AppTheme, FormLayout, LevelColors } from "../hooks/useSettings";
 import { styles } from "../styles/formStyles";
 import type { EntryFormValues } from "../types/entry";
 import { CheckboxGroup } from "./CheckboxGroup";
@@ -25,6 +25,7 @@ type EntryFormPagesProps = {
   control: Control<EntryFormValues>;
   formLayout: FormLayout;
   levelColors: LevelColors;
+  theme: AppTheme;
   onSave: () => void;
 };
 
@@ -32,6 +33,7 @@ export function EntryFormPages({
   control,
   formLayout,
   levelColors,
+  theme,
   onSave,
 }: EntryFormPagesProps) {
   const insets = useSafeAreaInsets();
@@ -183,6 +185,7 @@ export function EntryFormPages({
           scrollEventThrottle={16}
           style={[
             styles.container,
+            { backgroundColor: theme.background },
             orientation === "landscape" && styles.landscapeContainer,
           ]}
           contentContainerStyle={[
@@ -192,7 +195,9 @@ export function EntryFormPages({
           keyboardShouldPersistTaps="handled"
           keyboardDismissMode="on-drag"
         >
-          <Text style={styles.formTitle}>FASTER Scale</Text>
+          <Text style={[styles.formTitle, { color: theme.text }]}>
+            FASTER Scale
+          </Text>
 
           {formLayout === "single-page" && (
             <CheckboxGroup
@@ -216,7 +221,9 @@ export function EntryFormPages({
               />
             ) : (
               <View>
-                <Text style={styles.pageTitle}>Questions for each level</Text>
+                <Text style={[styles.pageTitle, { color: theme.text }]}>
+                  Questions for each level
+                </Text>
                 {ORDER.map((level) => (
                   <View key={level} style={styles.questionsPageSection}>
                     <Text
@@ -252,6 +259,8 @@ export function EntryFormPages({
         style={[
           styles.navigationFooter,
           {
+            backgroundColor: theme.surface,
+            borderTopColor: theme.border,
             paddingBottom: isKeyboardVisible
               ? 8
               : Math.max(insets.bottom, 8),
@@ -259,7 +268,7 @@ export function EntryFormPages({
         ]}
       >
         {pageCount > 1 && (
-          <Text style={styles.pageIndicator}>
+          <Text style={[styles.pageIndicator, { color: theme.secondaryText }]}>
             {formLayout === "level-pages"
               ? `${LEVEL_LABELS[currentLevel ?? ""]} (${pageIndex + 1} of ${pageCount})`
               : getPageLabel(pageIndex)}

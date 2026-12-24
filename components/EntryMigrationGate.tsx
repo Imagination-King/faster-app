@@ -11,6 +11,7 @@ import {
   inspectEntryMigration,
 } from "../utils/startupEntryMigration";
 import type { EntryMigrationPlan } from "../utils/entryMigration";
+import { useSettings } from "../hooks/useSettings";
 
 type GateState =
   | { kind: "checking" }
@@ -22,6 +23,7 @@ type GateState =
   | { kind: "error"; message: string };
 
 export function EntryMigrationGate({ children }: { children: ReactNode }) {
+  const { theme } = useSettings();
   const [state, setState] = useState<GateState>({ kind: "checking" });
 
   const inspectData = useCallback(async () => {
@@ -82,20 +84,25 @@ export function EntryMigrationGate({ children }: { children: ReactNode }) {
             : "Preparing your data";
 
   return (
-    <View style={styles.screen}>
-      <View style={styles.card}>
-        <Text style={styles.title}>{title}</Text>
+    <View style={[styles.screen, { backgroundColor: theme.background }]}>
+      <View
+        style={[
+          styles.card,
+          { backgroundColor: theme.surface, borderColor: theme.border },
+        ]}
+      >
+        <Text style={[styles.title, { color: theme.text }]}>{title}</Text>
         {state.kind === "checking" || state.kind === "migrating" ? (
-          <ActivityIndicator size="large" color="#007bff" />
+          <ActivityIndicator size="large"           color={theme.accent} />
         ) : state.kind === "confirm" ? (
           <>
-            <Text style={styles.description}>
+            <Text style={[styles.description, { color: theme.secondaryText }]}>
               This build stores behaviors by stable IDs so wording and
               translations can change without changing saved selections.
               Confirm to migrate your saved entries. Cancel leaves them
               untouched so you can downgrade.
             </Text>
-            <Text style={styles.note}>
+            <Text style={[styles.note, { color: theme.mutedText }]}>
               If changed levels cause reflection conflicts, neither behavior
               will be made primary. Their answers will be saved in
               merge_conflicts.json for review.
@@ -117,7 +124,7 @@ export function EntryMigrationGate({ children }: { children: ReactNode }) {
           </>
         ) : state.kind === "declined" ? (
           <>
-            <Text style={styles.description}>
+            <Text style={[styles.description, { color: theme.secondaryText }]}>
               Your saved data has not been changed. This build will not open it
               until migration is confirmed. Close the app and install the
               previous build to continue without migrating.
@@ -131,11 +138,14 @@ export function EntryMigrationGate({ children }: { children: ReactNode }) {
           </>
         ) : state.kind === "completed" ? (
           <>
-            <Text style={styles.description}>
+            <Text style={[styles.description, { color: theme.secondaryText }]}>
               Your entries were migrated successfully. Review the conflict
               report before resolving any moved reflections:
             </Text>
-            <Text selectable style={styles.fileLocation}>
+            <Text
+              selectable
+              style={[styles.fileLocation, { color: theme.secondaryText }]}
+            >
               {state.conflictsFileUri}
             </Text>
             <Pressable
@@ -147,8 +157,10 @@ export function EntryMigrationGate({ children }: { children: ReactNode }) {
           </>
         ) : state.kind === "error" ? (
           <>
-            <Text style={styles.description}>{state.message}</Text>
-            <Text style={styles.note}>
+            <Text style={[styles.description, { color: theme.secondaryText }]}>
+              {state.message}
+            </Text>
+            <Text style={[styles.note, { color: theme.mutedText }]}>
               The saved entries were not intentionally changed. Retry the
               check, or cancel to keep this build from opening the old data.
             </Text>
