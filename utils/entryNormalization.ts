@@ -4,6 +4,11 @@ import {
     LevelResponse,
     StoredEntry,
 } from "../types/entry";
+import { levelOptions } from "../data/levelOptions";
+
+const levelByOptionId = new Map(
+    levelOptions.map((option) => [option.id, option.level]),
+);
 
 export function toFormValues(entry: StoredEntry): EntryFormValues {
     return {
@@ -18,7 +23,15 @@ export function toFormValues(entry: StoredEntry): EntryFormValues {
 export function toStoredEntry(data: EntryFormValues): StoredEntry {
     const selectedOptions = data.checkboxGroup;
     const levels = Array.from(
-        new Set(selectedOptions.map((option) => option.charAt(0))),
+        new Set(
+            selectedOptions.map((optionId) => {
+                const level = levelByOptionId.get(optionId);
+                if (!level) {
+                    throw new Error(`Unknown selected behavior ID: ${optionId}`);
+                }
+                return level;
+            }),
+        ),
     );
 
     const responses: Record<string, LevelResponse> = {};

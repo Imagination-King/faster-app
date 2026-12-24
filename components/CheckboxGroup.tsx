@@ -46,10 +46,10 @@ export const CheckboxGroup: React.FC<CheckboxGroupProps> = ({
     R: "Relapse",
   };
 
-  // group options by level inferred from value[0]
+  // Group by the option's scale level; IDs are intentionally label-independent.
   const grouped: Record<string, LevelOption[]> = {};
   options.forEach((opt) => {
-    const lvl = opt.value.charAt(0) || "OTHER";
+    const lvl = opt.level || "OTHER";
     if (!grouped[lvl]) grouped[lvl] = [];
     grouped[lvl].push(opt);
   });

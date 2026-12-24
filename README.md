@@ -10,7 +10,7 @@ Ctrl + Shift + V to preview Markdown
 
 # FASTER Scale Mobile App
 
-_This app is based off of material created by [Pure Desire Ministries](https://puredesire.org). I am not affiliated in any way with Pure Desire, and the content of this app has not been officially licensed or endorsed by Pure Desire (yet)._
+_This app is based off of material created by [Pure Desire Ministries](https://puredesire.org), which is itself adapted from_ [The Genesis Process](https://www.genesisprocess.org) _by Michael Dye. I am not affiliated in any way with Pure Desire, and the content of this app has not been officially licensed or endorsed by Pure Desire (yet)._
 
 ### **This app is a work in progress. Any part of it is liable to change during the development process. Use at your own discretion**
 

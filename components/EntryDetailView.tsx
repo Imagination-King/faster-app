@@ -1,8 +1,11 @@
 import { F_QUESTIONS } from "@/constants/faster-questions";
 import { LEVEL_LABELS, ORDER } from "@/constants/levels";
+import { levelOptions } from "@/data/levelOptions";
 import { styles } from "@/styles/calendarStyles";
 import { ScrollView, Text, View } from "react-native";
 import { StoredEntry } from "../types/entry";
+
+const optionsById = new Map(levelOptions.map((option) => [option.id, option]));
 
 export const EntryDetailView = ({
   entry,
@@ -22,22 +25,25 @@ export const EntryDetailView = ({
   }
 
   const grouped = entry.options.reduce<Record<string, string[]>>(
-    (acc, option) => {
-      const separatorIndex = option.indexOf("-");
-      if (separatorIndex < 0) return acc;
+    (acc, optionId) => {
+      const option = optionsById.get(optionId);
+      if (!option) {
+        throw new Error(`Unknown saved behavior ID: ${optionId}`);
+      }
 
-      const level = option.slice(0, separatorIndex);
-      const label = option.slice(separatorIndex + 1);
-      if (!acc[level]) acc[level] = [];
-      acc[level].push(label);
+      if (!acc[option.level]) acc[option.level] = [];
+      acc[option.level].push(option.label);
       return acc;
     },
     {},
   );
 
-  const getOptionLabel = (option: string) => {
-    const separatorIndex = option.indexOf("-");
-    return separatorIndex < 0 ? option : option.slice(separatorIndex + 1);
+  const getOptionLabel = (optionId: string) => {
+    const option = optionsById.get(optionId);
+    if (!option) {
+      throw new Error(`Unknown primary behavior ID: ${optionId}`);
+    }
+    return option.label;
   };
 
   const hasAnswers = (answers: string[] | undefined) =>
