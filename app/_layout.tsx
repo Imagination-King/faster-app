@@ -56,6 +56,10 @@ function RootNavigator() {
         <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
         <Stack.Screen name="settings" options={{ title: "Settings" }} />
         <Stack.Screen
+          name="customize-scale-colors"
+          options={{ title: "Customize Scale Colors" }}
+        />
+        <Stack.Screen
           name="migration-conflicts"
           options={{ title: "Migration Report" }}
         />

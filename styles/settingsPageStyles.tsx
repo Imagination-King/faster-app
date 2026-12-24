@@ -44,6 +44,12 @@ export const styles = StyleSheet.create({
     borderBottomWidth: StyleSheet.hairlineWidth,
     borderBottomColor: "#e9ecef",
   },
+  settingSummaryRowLast: {
+    borderBottomWidth: 0,
+  },
+  settingsColorPreview: {
+    marginTop: 8,
+  },
   settingSummaryText: {
     flex: 1,
     paddingRight: 12,
@@ -76,6 +82,18 @@ export const styles = StyleSheet.create({
     shadowOffset: { width: 0, height: 4 },
     shadowOpacity: 0.18,
     shadowRadius: 12,
+  },
+  modalHeader: {
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "space-between",
+  },
+  dialogOption: {
+    minHeight: 52,
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "space-between",
+    borderBottomWidth: StyleSheet.hairlineWidth,
   },
   modalTitle: {
     color: "#222",
@@ -126,86 +144,12 @@ export const styles = StyleSheet.create({
     color: "#fff",
     fontWeight: "600",
   },
-  resetLink: {
-    color: "#ff0000",
-    fontSize: 14,
-    fontWeight: "500",
-  },
-  colorSetLabel: {
-    color: "#666",
-    fontSize: 14,
-    fontWeight: "600",
-    marginBottom: 8,
-  },
-  colorSetList: {
-    gap: 10,
-    paddingBottom: 16,
-  },
-  colorSetCard: {
-    width: 218,
-    padding: 12,
-    borderWidth: 1,
-    borderColor: "#e0e0e0",
-    borderRadius: 10,
-    backgroundColor: "#fafafa",
-  },
-  colorSetCardSelected: {
-    borderColor: "#007bff",
-    backgroundColor: "#f4f8ff",
-  },
-  colorSetTitleRow: {
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "space-between",
-    marginBottom: 10,
-  },
-  colorSetTitle: {
-    color: "#333",
-    fontSize: 14,
-    fontWeight: "600",
-  },
-  colorSetBadges: {
-    flexDirection: "row",
-    justifyContent: "space-between",
-  },
-
-  // Level Current Colors
-  levelRow: {
-    flexDirection: "row",
-    justifyContent: "space-between",
-    alignItems: "center",
-    paddingVertical: 12,
-    borderBottomWidth: 1,
-    borderBottomColor: "#f0f0f0",
-  },
-  levelInfo: {
-    flex: 1,
-  },
-  levelLabel: {
-    fontSize: 16,
-    fontWeight: "500",
-    color: "#333",
-  },
-  levelCode: {
-    fontSize: 12,
-    color: "#999",
-  },
-  colorTip: {
-    fontSize: 12,
-    color: "#666",
-    marginBottom: 8,
-    fontStyle: "italic",
-  },
   levelBadge: {
     width: 22,
     height: 22,
     borderRadius: 8,
     alignItems: "center",
     justifyContent: "center",
-  },
-  levelBadgeLarge: {
-    width: 32,
-    height: 32,
   },
   levelBadgeText: {
     color: "#fff",
@@ -214,28 +158,6 @@ export const styles = StyleSheet.create({
     textAlign: "center",
   },
 
-  // Level Color Editor
-  colorPickerContainer: {
-    marginVertical: 8,
-    padding: 12,
-    borderWidth: 1,
-    borderColor: "#e0e0e0",
-    backgroundColor: "#fafafa",
-    borderRadius: 8,
-  },
-  presetGrid: {
-    flexDirection: "row",
-    flexWrap: "wrap",
-    marginBottom: 12,
-    gap: 10,
-  },
-  presetColor: {
-    width: 60,
-    height: 60,
-    borderRadius: 12,
-    borderWidth: 1,
-    borderColor: "#999",
-  },
   rgbControlsContainer: {
     flexDirection: "row",
     gap: 10,
@@ -245,21 +167,6 @@ export const styles = StyleSheet.create({
   slidersColumn: {
     flex: 1,
   },
-  rgbPreview: {
-    width: 48,
-    height: 48,
-    borderRadius: 10,
-    alignItems: "center",
-    justifyContent: "center",
-    borderWidth: 1,
-    borderColor: "#ddd",
-  },
-  rgbPreviewText: {
-    color: "#fff",
-    fontSize: 18,
-    fontWeight: "700",
-  },
-
   // RGB Slider Overrides
   sliderContainer: {
     marginBottom: 12,
@@ -296,33 +203,4 @@ export const styles = StyleSheet.create({
     textAlign: "center",
   },
 
-  // Color Picker Buttons
-  buttonRow: {
-    flexDirection: "row",
-    gap: 10,
-  },
-  applyButton: {
-    flex: 2,
-    backgroundColor: "#28a745",
-    paddingVertical: 12,
-    borderRadius: 8,
-    alignItems: "center",
-  },
-  applyButtonText: {
-    color: "#fff",
-    fontWeight: "700",
-    fontSize: 14,
-  },
-  cancelButton: {
-    flex: 1,
-    paddingVertical: 12,
-    borderRadius: 8,
-    borderWidth: 1,
-    borderColor: "#ddd",
-    alignItems: "center",
-  },
-  cancelButtonText: {
-    color: "#666",
-    fontWeight: "500",
-  },
 });

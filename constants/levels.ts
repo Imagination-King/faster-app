@@ -32,11 +32,11 @@ export const DARK_MODE_LEVEL_COLORS: Record<string, string> = {
 
 export const LEVEL_COLOR_SETS = [
   {
-    name: "Light Mode",
+    name: "Default (Light)",
     colors: DEFAULT_LEVEL_COLORS,
   },
   {
-    name: "Dark Mode",
+    name: "Default (Dark)",
     colors: DARK_MODE_LEVEL_COLORS,
   },
   {
