@@ -6,20 +6,17 @@ interface ActionCardProps {
   title: string;
   subtitle: string;
   onPress: () => void;
-  isSecondary?: boolean;
 }
 
 export const ActionCard = ({
   title,
   subtitle,
   onPress,
-  isSecondary,
 }: ActionCardProps) => (
   <ActionCardContent
     title={title}
     subtitle={subtitle}
     onPress={onPress}
-    isSecondary={isSecondary}
   />
 );
 
@@ -27,20 +24,12 @@ function ActionCardContent({
   title,
   subtitle,
   onPress,
-  isSecondary,
 }: ActionCardProps) {
   const { theme } = useSettings();
 
   return (
     <TouchableOpacity
-      style={[
-        styles.card,
-        {
-          backgroundColor: isSecondary
-            ? theme.secondarySurface
-            : theme.surface,
-        },
-      ]}
+      style={[styles.card, { backgroundColor: theme.surface }]}
       onPress={onPress}
     >
       <Text style={[styles.title, { color: theme.accent }]}>{title} →</Text>

@@ -15,11 +15,11 @@ import {
 import { Calendar } from "react-native-calendars";
 import { ORDER } from "../../constants/levels";
 import { useOrientation } from "../../hooks/useOrientation";
+import type { AppTheme } from "../../hooks/useSettings";
 import { useSettings } from "../../hooks/useSettings";
 import { styles } from "../../styles/calendarStyles";
 import { StoredEntry } from "../../types/entry";
 import { formatDate } from "../../utils/dateFormatting";
-import type { AppTheme } from "../../hooks/useSettings";
 
 // --- 1. LOCAL TIME FIX ---
 const getLocalISODate = () => {
@@ -158,63 +158,66 @@ export default function CalendarPage() {
   };
 
   return (
-    <ScrollView
-      style={[styles.container, { backgroundColor: theme.background }]}
-      contentContainerStyle={styles.contentContainer}
-    >
-      <View style={isLandscape ? styles.mainSplitView : styles.mainSingleView}>
-        <View style={isLandscape ? styles.leftColumn : styles.fullWidth}>
-          <CalendarHeader
-            isToday={selectedDate === localToday}
-            onJumpToday={() => handleDateSelect(localToday)}
-            theme={theme}
-          />
+    <View style={[styles.screen, { backgroundColor: theme.background }]}>
+      <ScrollView
+        style={[styles.container, { backgroundColor: theme.background }]}
+        contentContainerStyle={styles.contentContainer}
+      >
+        <View style={isLandscape ? styles.mainSplitView : styles.mainSingleView}>
+          <View style={isLandscape ? styles.leftColumn : styles.fullWidth}>
+            <CalendarHeader
+              isToday={selectedDate === localToday}
+              onJumpToday={() => handleDateSelect(localToday)}
+              theme={theme}
+            />
 
-          <View
-            style={[
-              styles.calendarCard,
-              { backgroundColor: theme.surface, borderColor: theme.border },
-            ]}
-          >
-            <Calendar
-              // --- 2. JUMP TO MONTH FIX ---
-              // Using the month as part of the key forces the component to remount
-              // and snap to the "current" prop when you jump to today.
-              key={month.substring(0, 7)}
-              current={month}
-              onMonthChange={(date) => setMonth(date.dateString)}
-              enableSwipeMonths
-              theme={calendarTheme}
-              markedDates={markedDates}
-              dayComponent={({ date, state, marking }) => (
-                <CalendarDay
-                  date={date}
-                  state={state}
-                  marking={marking}
-                  colors={LEVEL_COLORS}
-                  theme={theme}
-                  onSelect={handleDateSelect}
-                />
-              )}
+            <View
+              style={[
+                styles.calendarCard,
+                { backgroundColor: theme.surface, borderColor: theme.border },
+              ]}
+            >
+              <Calendar
+                // --- 2. JUMP TO MONTH FIX ---
+                // Using the month as part of the key forces the component to remount
+                // and snap to the "current" prop when you jump to today.
+                key={`${month.substring(0, 7)}-${settings.isDarkMode ? "dark" : "light"}`}
+                current={month}
+                onMonthChange={(date) => setMonth(date.dateString)}
+                enableSwipeMonths
+                theme={calendarTheme}
+                style={styles.calendar}
+                markedDates={markedDates}
+                dayComponent={({ date, state, marking }) => (
+                  <CalendarDay
+                    date={date}
+                    state={state}
+                    marking={marking}
+                    colors={LEVEL_COLORS}
+                    theme={theme}
+                    onSelect={handleDateSelect}
+                  />
+                )}
+              />
+            </View>
+
+            <ActionButtons
+              selectedDate={selectedDate}
+              hasEntry={!!currentEntry}
+              onDelete={handleEntryDelete}
             />
           </View>
 
-          <ActionButtons
-            selectedDate={selectedDate}
-            hasEntry={!!currentEntry}
-            onDelete={handleEntryDelete}
-          />
+          <View style={isLandscape ? styles.rightColumn : styles.fullWidth}>
+            <EntryDetailView
+              entry={currentEntry}
+              date={formatDate(selectedDate)}
+              colors={LEVEL_COLORS}
+              theme={theme}
+            />
+          </View>
         </View>
-
-        <View style={isLandscape ? styles.rightColumn : styles.fullWidth}>
-          <EntryDetailView
-            entry={currentEntry}
-            date={formatDate(selectedDate)}
-            colors={LEVEL_COLORS}
-            theme={theme}
-          />
-        </View>
-      </View>
-    </ScrollView>
+      </ScrollView>
+    </View>
   );
 }

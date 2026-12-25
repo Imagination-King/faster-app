@@ -110,7 +110,6 @@ export default function Index() {
           <ActionCard
             title="Share Your Progress"
             subtitle="Check in with your accountability partners"
-            isSecondary
             onPress={() => router.push("/share")}
           />
           {hasConflictReport ? (
