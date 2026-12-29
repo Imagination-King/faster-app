@@ -2,7 +2,19 @@ import { styles } from "@/styles/calendarStyles";
 import { router } from "expo-router";
 import { Pressable, Text, View } from "react-native";
 
-export const ActionButtons = ({ selectedDate, hasEntry, onDelete }: any) => {
+export const ActionButtons = ({
+  selectedDate,
+  hasEntry,
+  onDelete,
+  onSharePdf,
+  shareColor,
+}: {
+  selectedDate: string;
+  hasEntry: boolean;
+  onDelete: () => void;
+  onSharePdf: () => void;
+  shareColor: string;
+}) => {
   const navigateToEntry = () => {
     router.push({
       pathname: "../entries/[date]",
@@ -18,6 +30,12 @@ export const ActionButtons = ({ selectedDate, hasEntry, onDelete }: any) => {
         </Pressable>
       ) : (
         <>
+          <Pressable
+            onPress={onSharePdf}
+            style={[styles.shareEntryButton, { backgroundColor: shareColor }]}
+          >
+            <Text style={styles.buttonText}>Share PDF</Text>
+          </Pressable>
           <Pressable onPress={navigateToEntry} style={styles.editEntryButton}>
             <Text style={styles.buttonText}>Edit Entry</Text>
           </Pressable>

@@ -1,6 +1,12 @@
 // prettier-ignore
 const MONTHS = ["Jan","Feb","Mar","Apr","May","June","July","Aug","Sept","Oct","Nov","Dec"];
 
+export function getLocalISODate() {
+  const now = new Date();
+  const offset = now.getTimezoneOffset() * 60000;
+  return new Date(now.getTime() - offset).toISOString().split("T")[0];
+}
+
 // convert date from YYYY-MM-DD to MMM DD, YYYY
 export function formatDate(
   input: string | { year: number; month: number; day: number },

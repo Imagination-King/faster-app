@@ -151,6 +151,10 @@ export const styles = StyleSheet.create({
     padding: 10,
     borderRadius: 5,
   },
+  shareEntryButton: {
+    padding: 10,
+    borderRadius: 5,
+  },
   buttonText: {
     color: "white",
     textAlign: "center",
@@ -158,7 +162,9 @@ export const styles = StyleSheet.create({
   },
   buttonRow: {
     flexDirection: "row",
+    flexWrap: "wrap",
     justifyContent: "space-around",
+    gap: 8,
     marginVertical: 10,
   },
   portraitContent: {

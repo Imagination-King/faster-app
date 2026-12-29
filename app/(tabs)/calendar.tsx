@@ -8,6 +8,7 @@ import {
   Alert,
   LayoutAnimation,
   Pressable,
+  Platform,
   ScrollView,
   Text,
   View
@@ -19,14 +20,8 @@ import type { AppTheme } from "../../hooks/useSettings";
 import { useSettings } from "../../hooks/useSettings";
 import { styles } from "../../styles/calendarStyles";
 import { StoredEntry } from "../../types/entry";
-import { formatDate } from "../../utils/dateFormatting";
-
-// --- 1. LOCAL TIME FIX ---
-const getLocalISODate = () => {
-  const now = new Date();
-  const offset = now.getTimezoneOffset() * 60000;
-  return new Date(now.getTime() - offset).toISOString().split("T")[0];
-};
+import { formatDate, getLocalISODate } from "../../utils/dateFormatting";
+import { shareEntryPdf } from "../../utils/shareEntryPdf";
 
 // --- 3. COMPACT STYLING FIX ---
 const CALENDAR_THEME = {
@@ -159,6 +154,22 @@ export default function CalendarPage() {
     );
   };
 
+  const handleEntryPdfShare = async () => {
+    if (!currentEntry) return;
+
+    try {
+      await shareEntryPdf(selectedDate, currentEntry, settings.userName);
+    } catch (error) {
+      const message =
+        error instanceof Error ? error.message : "Please try again.";
+      if (Platform.OS === "web") {
+        window.alert(`Couldn't share entry PDF\n${message}`);
+      } else {
+        Alert.alert("Couldn't share entry PDF", message);
+      }
+    }
+  };
+
   return (
     <View style={[styles.screen, { backgroundColor: theme.background }]}>
       <ScrollView
@@ -207,6 +218,8 @@ export default function CalendarPage() {
               selectedDate={selectedDate}
               hasEntry={!!currentEntry}
               onDelete={handleEntryDelete}
+              onSharePdf={handleEntryPdfShare}
+              shareColor={theme.accent}
             />
           </View>
 

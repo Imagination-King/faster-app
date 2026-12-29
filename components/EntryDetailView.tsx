@@ -69,7 +69,6 @@ export const EntryDetailView = ({
       >
         FASTER Scale for {date}
       </Text>
-
       {ORDER.map((level) => {
         const behaviors = grouped[level] ?? [];
         const response = entry.responses?.[level];
