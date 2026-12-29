@@ -1,13 +1,13 @@
+import { levelBehaviors } from "../data/levelBehaviors";
 import {
     createEmptyLevelResponses,
     EntryFormValues,
     LevelResponse,
     StoredEntry,
 } from "../types/entry";
-import { levelOptions } from "../data/levelOptions";
 
 const levelByOptionId = new Map(
-    levelOptions.map((option) => [option.id, option.level]),
+    levelBehaviors.map((option) => [option.id, option.level]),
 );
 
 export function toFormValues(entry: StoredEntry): EntryFormValues {
@@ -21,10 +21,10 @@ export function toFormValues(entry: StoredEntry): EntryFormValues {
 }
 
 export function toStoredEntry(data: EntryFormValues): StoredEntry {
-    const selectedOptions = data.checkboxGroup;
+    const selectedBehaviors = data.checkboxGroup;
     const levels = Array.from(
         new Set(
-            selectedOptions.map((optionId) => {
+            selectedBehaviors.map((optionId) => {
                 const level = levelByOptionId.get(optionId);
                 if (!level) {
                     throw new Error(`Unknown selected behavior ID: ${optionId}`);
@@ -37,19 +37,19 @@ export function toStoredEntry(data: EntryFormValues): StoredEntry {
     const responses: Record<string, LevelResponse> = {};
 
     for (const [level, response] of Object.entries(data.levelResponses)) {
-        const selectedOption = response.selectedOptions.find((option) =>
-            selectedOptions.includes(option),
+        const selectedBehavior = response.selectedOptions.find((behavior) =>
+            selectedBehaviors.includes(behavior),
         );
 
         responses[level] = {
-            selectedOptions: selectedOption ? [selectedOption] : [],
-            answers: selectedOption ? response.answers : ["", "", ""],
+            selectedOptions: selectedBehavior ? [selectedBehavior] : [],
+            answers: selectedBehavior ? response.answers : ["", "", ""],
         };
     }
 
     return {
         levels,
-        options: selectedOptions,
+        options: selectedBehaviors,
         responses,
         createdAt: new Date().toISOString(),
     };

@@ -13,7 +13,7 @@ import {
   View
 } from "react-native";
 import { Calendar } from "react-native-calendars";
-import { ORDER } from "../../constants/levels";
+import { LEVEL_MARKERS, ORDER } from "../../constants/levels";
 import { useOrientation } from "../../hooks/useOrientation";
 import type { AppTheme } from "../../hooks/useSettings";
 import { useSettings } from "../../hooks/useSettings";
@@ -110,9 +110,11 @@ export default function CalendarPage() {
   const markedDates = useMemo(() => {
     const marks: any = {};
     Object.keys(entries).forEach((date) => {
+      const level = getLowestLevel(entries[date].levels);
       marks[date] = {
         hasEntry: true,
-        letter: getLowestLevel(entries[date].levels),
+        letter: LEVEL_MARKERS[level] ?? level,
+        colorLevel: level,
       };
     });
     marks[selectedDate] = { ...marks[selectedDate], selected: true };

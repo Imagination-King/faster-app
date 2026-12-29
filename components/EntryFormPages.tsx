@@ -10,7 +10,7 @@ import {
 } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { LEVEL_LABELS, ORDER } from "../constants/levels";
-import { levelOptions } from "../data/levelOptions";
+import { levelBehaviors } from "../data/levelBehaviors";
 import { useOrientation } from "../hooks/useOrientation";
 import type { AppTheme, FormLayout, LevelColors } from "../hooks/useSettings";
 import { styles } from "../styles/formStyles";
@@ -45,7 +45,7 @@ export function EntryFormPages({
   const scrollOffset = useRef(0);
   const focusedAnswerField = useRef<View | null>(null);
   const isKeyboardVisibleRef = useRef(false);
-  const selectedOptions = useWatch({ control, name: "checkboxGroup" }) ?? [];
+  const selectedBehaviors = useWatch({ control, name: "checkboxGroup" }) ?? [];
   const pageCount =
     formLayout === "level-pages"
       ? ORDER.length
@@ -159,9 +159,9 @@ export function EntryFormPages({
       key={level}
       control={control}
       level={level}
-      checkedOptions={levelOptions.filter(
-        (option) =>
-          option.level === level && selectedOptions.includes(option.value),
+      checkedBehaviors={levelBehaviors.filter(
+        (behavior) =>
+          behavior.level === level && selectedBehaviors.includes(behavior.value),
       )}
       onAnswerFocus={handleAnswerFocus}
       onAnswerLayout={handleAnswerLayout}
@@ -204,7 +204,7 @@ export function EntryFormPages({
               control={control}
               name="checkboxGroup"
               label="Pick at least 1"
-              options={levelOptions}
+              behaviors={levelBehaviors}
               row
               renderSectionFooter={renderLevelQuestions}
             />
@@ -216,7 +216,7 @@ export function EntryFormPages({
                 control={control}
                 name="checkboxGroup"
                 label="Pick at least 1"
-                options={levelOptions}
+                behaviors={levelBehaviors}
                 row
               />
             ) : (
@@ -245,8 +245,8 @@ export function EntryFormPages({
               control={control}
               name="checkboxGroup"
               label="Pick at least 1"
-              options={levelOptions.filter(
-                (option) => option.level === currentLevel,
+              behaviors={levelBehaviors.filter(
+                (behavior) => behavior.level === currentLevel,
               )}
               row
               renderSectionFooter={renderLevelQuestions}

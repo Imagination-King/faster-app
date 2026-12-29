@@ -1,17 +1,17 @@
-import { levelOptions } from "../data/levelOptions";
+import { levelBehaviors } from "../data/levelBehaviors";
 import type { StoredEntry } from "../types/entry";
 
-const optionById = new Map(levelOptions.map((option) => [option.id, option]));
+const optionById = new Map(levelBehaviors.map((behavior) => [behavior.id, behavior]));
 const optionIds = new Set(optionById.keys());
 const optionsByNormalizedLabel = new Map<
   string,
-  (typeof levelOptions)[number][]
+  (typeof levelBehaviors)[number][]
 >();
 
-for (const option of levelOptions) {
-  const key = normalizeLegacyValue(option.label);
+for (const behavior of levelBehaviors) {
+  const key = normalizeLegacyValue(behavior.label);
   const matches = optionsByNormalizedLabel.get(key) ?? [];
-  matches.push(option);
+  matches.push(behavior);
   optionsByNormalizedLabel.set(key, matches);
 }
 

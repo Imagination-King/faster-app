@@ -5,7 +5,7 @@ import type { AppTheme } from "../hooks/useSettings";
 interface CalendarDayProps {
   date?: { day: number; dateString: string };
   state?: string;
-  marking?: { selected?: boolean; letter?: string };
+  marking?: { selected?: boolean; letter?: string; colorLevel?: string };
   colors: Record<string, string>;
   theme: AppTheme;
   onSelect: (dateString: string) => void;
@@ -24,7 +24,9 @@ export const CalendarDay = ({
   const isSelected = marking?.selected;
   const letter = marking?.letter || "";
   const isExtraDay = state === "disabled";
-  const badgeColor = letter ? colors[letter] : "transparent";
+  const badgeColor = letter
+    ? colors[marking?.colorLevel ?? letter]
+    : "transparent";
 
   return (
     <Pressable

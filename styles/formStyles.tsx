@@ -90,7 +90,7 @@ export const styles = StyleSheet.create({
     fontWeight: "600",
     marginBottom: 6,
   },
-  noOptions: {
+  noBehaviors: {
     color: "#777",
     marginBottom: 10,
     fontStyle: "italic",

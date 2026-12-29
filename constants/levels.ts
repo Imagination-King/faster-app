@@ -1,11 +1,21 @@
 export const LEVEL_LABELS: Record<string, string> = {
-  G: "Restoration",
+  G: "Living in Restoration",
   F: "Forgetting Priorities",
   A: "Anxiety",
   S: "Speeding Up",
   T: "Ticked Off",
   E: "Exhausted",
   R: "Relapse",
+};
+
+export const LEVEL_MARKERS: Record<string, string> = {
+  G: "L",
+  F: "F",
+  A: "A",
+  S: "S",
+  T: "T",
+  E: "E",
+  R: "R",
 };
 
 export const ORDER = ["G", "F", "A", "S", "T", "E", "R"];

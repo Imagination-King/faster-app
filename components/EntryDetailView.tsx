@@ -1,12 +1,12 @@
 import { F_QUESTIONS } from "@/constants/faster-questions";
 import { LEVEL_LABELS, ORDER } from "@/constants/levels";
-import { levelOptions } from "@/data/levelOptions";
+import { levelBehaviors } from "@/data/levelBehaviors";
 import { styles } from "@/styles/calendarStyles";
 import { ScrollView, Text, View } from "react-native";
 import type { AppTheme } from "../hooks/useSettings";
 import { StoredEntry } from "../types/entry";
 
-const optionsById = new Map(levelOptions.map((option) => [option.id, option]));
+const behaviorsByID = new Map(levelBehaviors.map((behavior) => [behavior.id, behavior]));
 
 export const EntryDetailView = ({
   entry,
@@ -30,25 +30,25 @@ export const EntryDetailView = ({
   }
 
   const grouped = entry.options.reduce<Record<string, string[]>>(
-    (acc, optionId) => {
-      const option = optionsById.get(optionId);
-      if (!option) {
-        throw new Error(`Unknown saved behavior ID: ${optionId}`);
+    (acc, behaviorID) => {
+      const behavior = behaviorsByID.get(behaviorID);
+      if (!behavior) {
+        throw new Error(`Unknown saved behavior ID: ${behaviorID}`);
       }
 
-      if (!acc[option.level]) acc[option.level] = [];
-      acc[option.level].push(option.label);
+      if (!acc[behavior.level]) acc[behavior.level] = [];
+      acc[behavior.level].push(behavior.label);
       return acc;
     },
     {},
   );
 
-  const getOptionLabel = (optionId: string) => {
-    const option = optionsById.get(optionId);
-    if (!option) {
-      throw new Error(`Unknown primary behavior ID: ${optionId}`);
+  const getBehaviorLabel = (behaviorID: string) => {
+    const behavior = behaviorsByID.get(behaviorID);
+    if (!behavior) {
+      throw new Error(`Unknown primary behavior ID: ${behaviorID}`);
     }
-    return option.label;
+    return behavior.label;
   };
 
   const hasAnswers = (answers: string[] | undefined) =>
@@ -71,13 +71,13 @@ export const EntryDetailView = ({
       </Text>
 
       {ORDER.map((level) => {
-        const options = grouped[level] ?? [];
+        const behaviors = grouped[level] ?? [];
         const response = entry.responses?.[level];
-        const reflectionOptions = response?.selectedOptions ?? [];
+        const reflectionBehaviors = response?.selectedOptions ?? [];
         const showResponse =
-          reflectionOptions.length > 0 || hasAnswers(response?.answers);
+          reflectionBehaviors.length > 0 || hasAnswers(response?.answers);
 
-        if (options.length === 0 && !showResponse) return null;
+        if (behaviors.length === 0 && !showResponse) return null;
 
         return (
           <View key={level} style={{ marginVertical: 8 }}>
@@ -89,17 +89,17 @@ export const EntryDetailView = ({
             >
               {LEVEL_LABELS[level]}
             </Text>
-            {options.map((option, index) => (
+            {behaviors.map((behavior, index) => (
               <Text
                 key={index}
                 style={[styles.bulletText, { color: theme.secondaryText }]}
               >
-                • {option}
+                {"\u2022 "}{behavior}
               </Text>
             ))}
             {showResponse && response && (
               <View style={{ marginTop: 8 }}>
-                {reflectionOptions.length > 0 && (
+                {reflectionBehaviors.length > 0 && (
                   <>
                     <Text
                       style={[
@@ -109,7 +109,7 @@ export const EntryDetailView = ({
                     >
                       Most Powerful Behavior
                     </Text>
-                    {reflectionOptions.map((option, index) => (
+                    {reflectionBehaviors.map((behavior, index) => (
                       <Text
                         key={index}
                         style={[
@@ -117,7 +117,7 @@ export const EntryDetailView = ({
                           { color: theme.secondaryText },
                         ]}
                       >
-                        • {getOptionLabel(option)}
+                        • {getBehaviorLabel(behavior)}
                       </Text>
                     ))}
                   </>

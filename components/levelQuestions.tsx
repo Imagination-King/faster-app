@@ -10,42 +10,42 @@ import {
     Text,
     View
 } from "react-native";
-import { levelOptions } from "../data/levelOptions";
+import { levelBehaviors } from "../data/levelBehaviors";
+import { useSettings } from "../hooks/useSettings";
 import { styles } from "../styles/formStyles";
 import { EntryFormValues } from "../types/entry";
-import { useSettings } from "../hooks/useSettings";
 import { GrowingTextInput } from "./textInput";
 
 export function LevelQuestions({
     control,
     level,
-    checkedOptions,
+    checkedBehaviors,
     onAnswerFocus,
     onAnswerLayout,
 }: {
     control: ReturnType<typeof useForm<EntryFormValues>>["control"];
     level: string;
-    checkedOptions: (typeof levelOptions)[number][];
+    checkedBehaviors: (typeof levelBehaviors)[number][];
     onAnswerFocus: (answerField: View | null) => void;
     onAnswerLayout: (answerField: View | null) => void;
 }) {
     const { theme } = useSettings();
     const answerFieldRefs = useRef<Record<number, View | null>>({});
-    const selectedOptions = useWatch({
+    const selectedBehaviors = useWatch({
         control,
         name: `levelResponses.${level}.selectedOptions`,
     });
-    const selectedOption =
-        Array.isArray(selectedOptions) &&
-        selectedOptions.some((value) =>
-            checkedOptions.some((option) => option.value === value),
+    const selectedBehavior =
+        Array.isArray(selectedBehaviors) &&
+        selectedBehaviors.some((value) =>
+            checkedBehaviors.some((behavior) => behavior.value === value),
         );
 
     return (
-        // Most Powerful Behavior prompt don't appear until any behavior is checked
+        // Most Powerful Behavior prompt won't appear until a behavior is checked
         <View style={styles.questions}>
-            {checkedOptions.length === 0 ? (
-                <Text style={[styles.noOptions, { color: theme.mutedText }]}>
+            {checkedBehaviors.length === 0 ? (
+                <Text style={[styles.noBehaviors, { color: theme.mutedText }]}>
                     Option unavailable - No behaviors selected
                 </Text>
             ) : (
@@ -55,16 +55,16 @@ export function LevelQuestions({
                         control={control}
                         name={`levelResponses.${level}.selectedOptions`}
                         render={({ field }) => {
-                            const selectedOption = Array.isArray(field.value)
+                            const selectedBehavior = Array.isArray(field.value)
                                 ? field.value.find((value) =>
-                                    checkedOptions.some((option) => option.value === value),
+                                    checkedBehaviors.some((behavior) => behavior.value === value),
                                 ) ?? ""
                                 : "";
 
                             // Selected behaviors from current level appear in Picker
                             return (
                                 <Picker
-                                    selectedValue={selectedOption}
+                                    selectedValue={selectedBehavior}
                                     mode="dropdown"
                                     dropdownIconColor={theme.secondaryText}
                                     onValueChange={(value: string) =>
@@ -83,11 +83,11 @@ export function LevelQuestions({
                                         value=""
                                         color={theme.text}
                                     />
-                                    {checkedOptions.map((option) => (
+                                    {checkedBehaviors.map((behavior) => (
                                         <Picker.Item
-                                            key={option.value}
-                                            label={option.label}
-                                            value={option.value}
+                                            key={behavior.value}
+                                            label={behavior.label}
+                                            value={behavior.value}
                                             color={theme.text}
                                         />
                                     ))}
@@ -99,17 +99,17 @@ export function LevelQuestions({
             )}
 
             {/* Digging Deeper Questions don't appear until a behavior is selected */}
-            {checkedOptions.length > 0 && !selectedOption ? (
-                <Text style={[styles.noOptions, { color: theme.mutedText }]}>
+            {checkedBehaviors.length > 0 && !selectedBehavior ? (
+                <Text style={[styles.noBehaviors, { color: theme.mutedText }]}>
                     Care to dig deeper? Choose one behavior listed above that resonates with you the most, and answer the questions that appear here.
                 </Text>
-            ) : checkedOptions.length > 0 ?
-                <Text style={[styles.noOptions, { color: theme.mutedText }]}>
+            ) : checkedBehaviors.length > 0 ?
+                <Text style={[styles.noBehaviors, { color: theme.mutedText }]}>
                     Answer the following questions about the behavior you selected:
                 </Text> : null
             }
 
-            {selectedOption &&
+            {selectedBehavior &&
                 ([0, 1, 2] as const).map((answerIndex) => (
                     <View
                         key={answerIndex}
