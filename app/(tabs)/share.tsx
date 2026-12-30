@@ -14,6 +14,7 @@ import {
   View,
 } from "react-native";
 import { Calendar } from "react-native-calendars";
+import { EntryDetailView } from "../../components/EntryDetailView";
 import { F_QUESTIONS } from "../../constants/faster-questions";
 import { LEVEL_LABELS, ORDER } from "../../constants/levels";
 import { levelBehaviors } from "../../data/levelBehaviors";
@@ -54,6 +55,11 @@ function formatDateForList(date: string): string {
 }
 
 type PendingImport = {
+  name: string;
+  entries: Entries;
+};
+
+type SharedImport = {
   name: string;
   entries: Entries;
 };
@@ -137,6 +143,10 @@ export default function SharePage() {
   const [calendarInstance, setCalendarInstance] = useState(0);
   const [rangeEditorVisible, setRangeEditorVisible] = useState(false);
   const [pendingImport, setPendingImport] = useState<PendingImport | null>(null);
+  const [sharedImport, setSharedImport] = useState<SharedImport | null>(null);
+  const [selectedSharedDate, setSelectedSharedDate] = useState<string | null>(
+    null,
+  );
   const [isWorking, setIsWorking] = useState(false);
   const [message, setMessage] = useState<{
     text: string;
@@ -428,6 +438,41 @@ export default function SharePage() {
           error instanceof Error
             ? `Couldn't read this entries file: ${error.message}`
             : "Couldn't read this entries file.",
+        isError: true,
+      });
+    }
+  };
+
+  const chooseSharedFile = async () => {
+    if (isWorking) return;
+
+    setRangeEditorVisible(false);
+    setRangeSelection(null);
+    setMessage(null);
+    try {
+      const result = await DocumentPicker.getDocumentAsync({
+        type: ["application/json", "text/json"],
+        copyToCacheDirectory: true,
+      });
+      if (result.canceled) return;
+
+      const asset = result.assets[0];
+      const contents =
+        Platform.OS === "web"
+          ? asset.file
+            ? await asset.file.text()
+            : await (await fetch(asset.uri)).text()
+          : await FileSystem.readAsStringAsync(asset.uri);
+      const importedEntries = parseEntriesImport(contents);
+      const dates = Object.keys(importedEntries).sort();
+      setSharedImport({ name: asset.name, entries: importedEntries });
+      setSelectedSharedDate(dates[dates.length - 1]);
+    } catch (error) {
+      setMessage({
+        text:
+          error instanceof Error
+            ? `Couldn't open shared entries: ${error.message}`
+            : "Couldn't open shared entries.",
         isError: true,
       });
     }
@@ -827,6 +872,105 @@ export default function SharePage() {
           {isWorking ? <ActivityIndicator color={theme.accent} /> : null}
         </View>
       )}
+      <View
+        style={[
+          styles.panel,
+          { backgroundColor: theme.surface, borderColor: theme.border },
+        ]}
+      >
+        <Text style={[styles.sectionTitle, { color: theme.text }]}>
+          View someone else&apos;s entries
+        </Text>
+        <Text style={[styles.description, { color: theme.secondaryText }]}>
+          Open a FASTER JSON export to browse its entries. They remain
+          view-only and will not be added to or replace your calendar.
+        </Text>
+        <View style={styles.sharedFileActions}>
+          <Pressable
+            disabled={isWorking}
+            onPress={() => void chooseSharedFile()}
+            style={[
+              styles.button,
+              styles.secondaryButton,
+              styles.sharedFileAction,
+              { borderColor: theme.border },
+            ]}
+          >
+            <Text style={[styles.buttonText, { color: theme.text }]}>
+              Choose shared data file
+            </Text>
+          </Pressable>
+          {sharedImport ? (
+            <Pressable
+              disabled={isWorking}
+              onPress={() => {
+                setSharedImport(null);
+                setSelectedSharedDate(null);
+              }}
+              style={[
+                styles.button,
+                styles.secondaryButton,
+                styles.sharedFileAction,
+                { borderColor: theme.border },
+              ]}
+            >
+              <Text style={[styles.buttonText, { color: theme.text }]}>
+                Clear selected file
+              </Text>
+            </Pressable>
+          ) : null}
+        </View>
+        {sharedImport ? (
+          <>
+            <Text style={[styles.description, { color: theme.secondaryText }]}>
+              {sharedImport.name} · {Object.keys(sharedImport.entries).length}{" "}
+              {Object.keys(sharedImport.entries).length === 1 ? "entry" : "entries"}
+            </Text>
+            <View style={styles.dateList}>
+              {Object.keys(sharedImport.entries)
+                .sort((left, right) => left.localeCompare(right))
+                .map((date) => {
+                  const isSelected = selectedSharedDate === date;
+                  return (
+                    <Pressable
+                      key={date}
+                      accessibilityRole="button"
+                      accessibilityState={{ selected: isSelected }}
+                      onPress={() => setSelectedSharedDate(date)}
+                      style={[
+                        styles.dateChip,
+                        {
+                          backgroundColor: isSelected
+                            ? theme.accentSurface
+                            : theme.secondarySurface,
+                          borderColor: isSelected ? theme.accent : theme.border,
+                        },
+                      ]}
+                    >
+                      <Text
+                        style={[
+                          styles.dateChipText,
+                          { color: theme.text },
+                        ]}
+                      >
+                        {formatDateForList(date)}
+                      </Text>
+                    </Pressable>
+                  );
+                })}
+            </View>
+            {selectedSharedDate ? (
+              <EntryDetailView
+                entry={sharedImport.entries[selectedSharedDate]}
+                date={formatDate(selectedSharedDate)}
+                colors={settings.levelColors}
+                theme={theme}
+              />
+            ) : null}
+          </>
+        ) : null}
+        {isWorking ? <ActivityIndicator color={theme.accent} /> : null}
+      </View>
     </ScrollView>
   );
 }
@@ -872,6 +1016,14 @@ const styles = StyleSheet.create({
   exportActionButton: {
     flexGrow: 1,
     flexBasis: 90,
+    paddingHorizontal: 8,
+  },
+  sharedFileActions: {
+    flexDirection: "row",
+    gap: 8,
+  },
+  sharedFileAction: {
+    flex: 1,
     paddingHorizontal: 8,
   },
   rangeEditor: {

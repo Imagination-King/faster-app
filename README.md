@@ -42,8 +42,15 @@ Current
     <li> 7-Page Layout: Each level of the scale is on its own page with checkboxes and questions together</li>
   </ul>
   <li> View all your entries in a nice, color-coordinated Calendar-style view</li>
-  <li> Change the colors used to represent each level of the FASTER scale (you can also reset them back to their default values)</li>
-  <li> Set a custom username that is displayed on the main page</li>
+  <li> Choose from a variety of preset color palettes for the FASTER scale or create your own</li>
+  <li> Set a custom display name that is displayed on the main page, and is used to label file exports</li>
+  <li> Export and share your FASTER entries</li>
+  <ul>
+    <li> Exporting on mobile uses built-in share panel for maximum sharing potential</li>
+    <li> Save individual entries as a PDF for easy printing or emailing</li>
+    <li> Save all (or some) entries as a JSON (ideal for transferring data between devices)</li>
+    <li> Import your own data to update your calendar, or import other peoples' to see how they're doing</li>
+  </ul>
 </ul>
 
 Planned
@@ -51,10 +58,6 @@ Planned
 <ul>
   <li> Fill out PD's Crash Site Analysis on Relapse days</li>
   <li> View statistics of your progress</li>
-  <li> Share your progress with whoever you want</li>
-  <li> Review entries of those who have shared with you</li>
-  <li> Export individual entries or bulk statistics</li>
-  <li> Export and import all your data to and from the cloud (for transfer between devices)</li>
   <li> Additional features as I think of them</li>
 </ul>
 
