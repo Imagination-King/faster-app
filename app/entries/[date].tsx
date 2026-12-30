@@ -2,7 +2,6 @@ import { formatDate } from "@/utils/dateFormatting";
 import { toFormValues, toStoredEntry } from "@/utils/entryNormalization";
 import { getEntry, saveEntry } from "@/utils/entryStorage";
 import { Ionicons } from "@expo/vector-icons";
-import { useHeaderHeight } from "@react-navigation/elements";
 import { useLocalSearchParams, useNavigation, useRouter } from "expo-router";
 import React, {
   useCallback,
@@ -30,7 +29,6 @@ import {
 
 export default function EntryForm() {
   const insets = useSafeAreaInsets();
-  const headerHeight = useHeaderHeight();
   const { date } = useLocalSearchParams();
   const router = useRouter();
   const navigation = useNavigation();
